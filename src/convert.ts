@@ -7,6 +7,7 @@ import { JavaScriptExporter } from "./exporters/javascript";
 import { PHPExporter } from "./exporters/php";
 import { RubyExporter } from "./exporters/ruby";
 import { CSharpExporter } from "./exporters/csharp";
+import { CliExporter } from "./exporters/cli";
 import util from "util";
 
 const isBrowser = typeof window !== "undefined";
@@ -47,10 +48,11 @@ const EXPORTERS: Record<string, FormatExporter> = {
   python: new PythonExporter(),
   ruby: new RubyExporter(),
   curl: new CurlExporter(),
+  cli: new CliExporter(),
   "c#": csharpExporter,
   csharp: csharpExporter,
 };
-const LANGUAGES = ["JavaScript", "PHP", "Python", "Ruby", "curl", "C#"];
+const LANGUAGES = ["JavaScript", "PHP", "Python", "Ruby", "curl", "CLI", "C#"];
 
 /**
  * Return the list of available export formats.
