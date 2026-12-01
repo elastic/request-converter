@@ -1,5 +1,8 @@
 # request-converter change log
 
+## 9.6.2 (2026-12-01)
+* Update schema for 9.6 ([#148](https://github.com/elastic/request-converter/pull/148))
+
 ## 9.6.1 (2026-11-05)
 * Pin the C# bundle peer dependency to 9.6
 * Update schema for 9.6
