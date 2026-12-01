@@ -134,6 +134,31 @@ const getSlimRequests = (requests: ParsedRequest[]) => {
 };
 
 /**
+ * Error raised when an exporter reports that its client has no method for
+ * the endpoint, so the request cannot be converted to that language. This is
+ * different from a request that fails to convert.
+ *
+ * External exporters signal it with `"code": "unsupported_endpoint"` and the
+ * `"api"` name next to `"error"` in their response.
+ */
+export class UnsupportedEndpointError extends Error {
+  constructor(message: string, public readonly api: string) {
+    super(message);
+    this.name = "UnsupportedEndpointError";
+  }
+}
+
+function responseError(response: {
+  error: string;
+  code?: string;
+  api?: string;
+}): Error {
+  return response.code === "unsupported_endpoint"
+    ? new UnsupportedEndpointError(response.error, response.api ?? "")
+    : new Error(response.error);
+}
+
+/**
  * Base class for remotely hosted language exporters.
  *
  * This class is used to wrap exporters that are hosted externally,
@@ -163,7 +188,7 @@ export class ExternalExporter implements FormatExporter {
       this._check(JSON.stringify({ requests: getSlimRequests(requests) })),
     );
     if (response.error) {
-      throw new Error(response.error);
+      throw responseError(response);
     }
     return response.return;
   }
@@ -178,7 +203,7 @@ export class ExternalExporter implements FormatExporter {
       ),
     );
     if (response.error) {
-      throw new Error(response.error);
+      throw responseError(response);
     }
     return response.return;
   }
@@ -222,7 +247,7 @@ export class SubprocessExporter implements FormatExporter {
     if (stdout) {
       const json = JSON.parse(base64url.decode(stdout));
       if (json.error) {
-        throw new Error(json.error);
+        throw responseError(json);
       }
       return json.return;
     }
@@ -243,7 +268,7 @@ export class SubprocessExporter implements FormatExporter {
     if (stdout) {
       const json = JSON.parse(base64url.decode(stdout));
       if (json.error) {
-        throw new Error(json.error);
+        throw responseError(json);
       }
       return json.return;
     }
@@ -284,7 +309,7 @@ export class WebExporter implements FormatExporter {
     if (response.ok) {
       const json = await response.json();
       if (json.error) {
-        throw new Error(json.error);
+        throw responseError(json);
       }
       return json.return;
     }
@@ -303,7 +328,7 @@ export class WebExporter implements FormatExporter {
     if (response.ok) {
       const json = await response.json();
       if (json.error) {
-        throw new Error(json.error);
+        throw responseError(json);
       }
       return json.return;
     }
