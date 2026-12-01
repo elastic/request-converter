@@ -1782,7 +1782,6 @@ response1 = client.search(
           ? JSON.stringify({
               error: `no ${api}`,
               code: "unsupported_endpoint",
-              api,
             })
           : JSON.stringify({ error: "bad body" });
       },
@@ -1798,6 +1797,15 @@ response1 = client.search(
     expect(unsupported.name).toEqual("UnsupportedEndpointError");
     expect(unsupported.api).toEqual("cat.indices");
     expect(unsupported.message).toEqual("no cat.indices");
+
+    // In a batch the error doesn't say which request it is about.
+    const batch = await convertRequests(
+      "GET /_cat/indices\nGET /_cat/health",
+      externalExporter,
+      {},
+    ).catch((err) => err);
+    expect(batch).toBeInstanceOf(UnsupportedEndpointError);
+    expect(batch.api).toEqual("");
 
     const failed = await convertRequests(
       "GET /my-index/_search",
