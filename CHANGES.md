@@ -1,5 +1,8 @@
 # request-converter change log
 
+## 9.6.5 (2026-12-01)
+* Add the CLI exporter ([#147](https://github.com/elastic/request-converter/pull/147))
+
 ## 9.6.4 (2026-12-01)
 * Restore the schema shipped in 9.6.2
 
