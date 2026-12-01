@@ -127,8 +127,9 @@ const getSlimRequests = (requests: ParsedRequest[]) => {
  * the endpoint, so the request cannot be converted to that language. This is
  * different from a request that fails to convert.
  *
- * External exporters signal it with `"code": "unsupported_endpoint"` and the
- * `"api"` name next to `"error"` in their response.
+ * External exporters signal it with `"code": "unsupported_endpoint"` next to
+ * `"error"` in their response. `api` is the request's API name, or empty when
+ * several requests were converted together.
  */
 export class UnsupportedEndpointError extends Error {
   constructor(message: string, public readonly api: string) {
@@ -137,13 +138,15 @@ export class UnsupportedEndpointError extends Error {
   }
 }
 
-function responseError(response: {
-  error: string;
-  code?: string;
-  api?: string;
-}): Error {
+function responseError(
+  response: { error: string; code?: string },
+  requests: ParsedRequest[],
+): Error {
   return response.code === "unsupported_endpoint"
-    ? new UnsupportedEndpointError(response.error, response.api ?? "")
+    ? new UnsupportedEndpointError(
+        response.error,
+        (requests.length === 1 && requests[0].api) || "",
+      )
     : new Error(response.error);
 }
 
@@ -177,7 +180,7 @@ export class ExternalExporter implements FormatExporter {
       this._check(JSON.stringify({ requests: getSlimRequests(requests) })),
     );
     if (response.error) {
-      throw responseError(response);
+      throw responseError(response, requests);
     }
     return response.return;
   }
@@ -192,7 +195,7 @@ export class ExternalExporter implements FormatExporter {
       ),
     );
     if (response.error) {
-      throw responseError(response);
+      throw responseError(response, requests);
     }
     return response.return;
   }
@@ -236,7 +239,7 @@ export class SubprocessExporter implements FormatExporter {
     if (stdout) {
       const json = JSON.parse(base64url.decode(stdout));
       if (json.error) {
-        throw responseError(json);
+        throw responseError(json, requests);
       }
       return json.return;
     }
@@ -257,7 +260,7 @@ export class SubprocessExporter implements FormatExporter {
     if (stdout) {
       const json = JSON.parse(base64url.decode(stdout));
       if (json.error) {
-        throw responseError(json);
+        throw responseError(json, requests);
       }
       return json.return;
     }
@@ -298,7 +301,7 @@ export class WebExporter implements FormatExporter {
     if (response.ok) {
       const json = await response.json();
       if (json.error) {
-        throw responseError(json);
+        throw responseError(json, requests);
       }
       return json.return;
     }
@@ -317,7 +320,7 @@ export class WebExporter implements FormatExporter {
     if (response.ok) {
       const json = await response.json();
       if (json.error) {
-        throw responseError(json);
+        throw responseError(json, requests);
       }
       return json.return;
     }
