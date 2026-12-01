@@ -722,6 +722,8 @@ response1 = client.search(
       {},
     ).catch((err) => err);
     expect(unsupported).toBeInstanceOf(UnsupportedEndpointError);
+    // Callers that can't import the class match it by name.
+    expect(unsupported.name).toEqual("UnsupportedEndpointError");
     expect(unsupported.api).toEqual("cat.indices");
     expect(unsupported.message).toEqual("no cat.indices");
 
