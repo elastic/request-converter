@@ -19379,6 +19379,374 @@
           "visibility": "public"
         },
         "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Get Prometheus label values.\n\nGet the sorted deduplicated values of one label on the matching time series.\nLabel names can use the OpenMetrics `U__` encoding for characters that are not valid in Prometheus label names.\nAn unknown label returns an empty list.\nThe endpoint mirrors the Prometheus `/api/v1/label/{name}/values` endpoint.",
+      "docId": "prometheus-label-values",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-label-values",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-label-values",
+      "name": "prometheus.label_values",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.label_values"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.label_values"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET"
+          ],
+          "path": "/_prometheus/api/v1/label/{name}/values"
+        },
+        {
+          "methods": [
+            "GET"
+          ],
+          "path": "/_prometheus/{index}/api/v1/label/{name}/values"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Get Prometheus label names.\n\nGet the sorted names of the labels present on the matching time series.\nThe endpoint mirrors the Prometheus `/api/v1/labels` endpoint.",
+      "docId": "prometheus-labels",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-labels",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-labels",
+      "name": "prometheus.labels",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.labels"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.labels"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/api/v1/labels"
+        },
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/{index}/api/v1/labels"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.5.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Get Prometheus metric metadata.\n\nGet the type and unit of the metrics in time series data streams, over a fixed 24-hour lookback.\nThe `help` field is always an empty string.\nThe endpoint mirrors the Prometheus `/api/v1/metadata` endpoint, without `match[]`, `start` and `end`.",
+      "docId": "prometheus-metadata",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-metadata",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-metadata",
+      "name": "prometheus.metadata",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.metadata"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.metadata"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET"
+          ],
+          "path": "/_prometheus/api/v1/metadata"
+        },
+        {
+          "methods": [
+            "GET"
+          ],
+          "path": "/_prometheus/{index}/api/v1/metadata"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Run a PromQL instant query.\n\nEvaluate a PromQL expression at a single instant and return vector data.\nThe endpoint mirrors the Prometheus `/api/v1/query` endpoint.\nPOST requests carry the parameters as an `application/x-www-form-urlencoded` body and are accepted only on authenticated TLS connections.",
+      "docId": "prometheus-query",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-query",
+      "name": "prometheus.query",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.query"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.query"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/api/v1/query"
+        },
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/{index}/api/v1/query"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Run a PromQL range query.\n\nEvaluate a PromQL expression over a time range and return matrix data.\nThe endpoint mirrors the Prometheus `/api/v1/query_range` endpoint.",
+      "docId": "prometheus-query-range",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query-range",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-query-range",
+      "name": "prometheus.query_range",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.query_range"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.query_range"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/api/v1/query_range"
+        },
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/{index}/api/v1/query_range"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Ingest Prometheus remote write data.\n\nIndex Prometheus time series into metrics data streams.\nThe request body is a Prometheus remote write 1.0 message: a protobuf `WriteRequest` sent with the content type `application/x-protobuf`, usually snappy-compressed (`Content-Encoding: snappy`).\nA message that declares another `proto` parameter in its content type is rejected with `415 Unsupported Media Type`, so that Prometheus can fall back to remote write 1.0.\nSamples go to the `metrics-{dataset}.prometheus-{namespace}` data stream.\nIn 9.6 and later, exemplars go to the `exemplars-{dataset}.prometheus-{namespace}` data stream.\nThe `data_stream_dataset` and `data_stream_namespace` labels of a time series override the dataset and namespace from the path.",
+      "docId": "prometheus-remote-write",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/elasticsearch/operation/operation-prometheus-remote-write",
+      "docUrlServerless": "https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-prometheus-remote-write",
+      "name": "prometheus.remote_write",
+      "privileges": {
+        "index": [
+          "create_doc",
+          "auto_configure"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.remote_write"
+      },
+      "requestBodyRequired": true,
+      "requestMediaType": [
+        "application/x-protobuf"
+      ],
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.remote_write"
+      },
+      "responseMediaType": [
+        "text/plain"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "POST"
+          ],
+          "path": "/_prometheus/api/v1/write"
+        },
+        {
+          "methods": [
+            "POST"
+          ],
+          "path": "/_prometheus/metrics/{dataset}/api/v1/write"
+        },
+        {
+          "methods": [
+            "POST"
+          ],
+          "path": "/_prometheus/metrics/{dataset}/{namespace}/api/v1/write"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
+          "since": "9.4.0",
+          "stability": "tech_preview",
+          "visibility": "public"
+        }
+      },
+      "description": "Find Prometheus series.\n\nGet the time series that match the given selectors.\nThe endpoint mirrors the Prometheus `/api/v1/series` endpoint.",
+      "docId": "prometheus-series",
+      "docTag": "prometheus",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-series",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-series",
+      "name": "prometheus.series",
+      "privileges": {
+        "index": [
+          "read"
+        ]
+      },
+      "request": {
+        "name": "Request",
+        "namespace": "prometheus.series"
+      },
+      "requestBodyRequired": false,
+      "response": {
+        "name": "Response",
+        "namespace": "prometheus.series"
+      },
+      "responseMediaType": [
+        "application/json"
+      ],
+      "urls": [
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/api/v1/series"
+        },
+        {
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "path": "/_prometheus/{index}/api/v1/series"
+        }
+      ]
+    },
+    {
+      "availability": {
+        "serverless": {
+          "stability": "tech_preview",
+          "visibility": "public"
+        },
+        "stack": {
           "since": "9.5.0",
           "stability": "tech_preview",
           "visibility": "public"
@@ -19387,8 +19755,8 @@
       "description": "Get Prometheus build information.\n\nGet Elasticsearch build information in the format of the Prometheus `/api/v1/status/buildinfo` endpoint.\nPrometheus-compatible clients, such as Grafana, call this endpoint to identify the backend and the features it supports.",
       "docId": "prometheus-status-buildinfo",
       "docTag": "prometheus",
-      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch#TODO",
-      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch#TODO",
+      "docUrl": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-status-buildinfo",
+      "docUrlServerless": "https://www.elastic.co/docs/api/doc/elasticsearch-serverless/operation/operation-prometheus-status-buildinfo",
       "name": "prometheus.status_buildinfo",
       "request": {
         "name": "Request",
@@ -39893,7 +40261,7 @@
       "properties": [
         {
           "name": "status",
-          "required": false,
+          "required": true,
           "type": {
             "kind": "instance_of",
             "type": {
@@ -39903,7 +40271,7 @@
           }
         }
       ],
-      "specLocation": "_global/msearch/types.ts#L92-L95"
+      "specLocation": "_global/msearch/types.ts#L92-L94"
     },
     {
       "kind": "interface",
@@ -59800,7 +60168,7 @@
           }
         }
       ],
-      "specLocation": "_types/Retriever.ts#L217-L222"
+      "specLocation": "_types/Retriever.ts#L225-L230"
     },
     {
       "kind": "type_alias",
@@ -59928,7 +60296,7 @@
         "name": "ClusterInfoTarget",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L421-L427"
+      "specLocation": "_types/common.ts#L422-L428"
     },
     {
       "kind": "type_alias",
@@ -59936,7 +60304,7 @@
         "name": "ClusterInfoTargets",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L429-L429",
+      "specLocation": "_types/common.ts#L430-L430",
       "type": {
         "kind": "union_of",
         "items": [
@@ -60179,7 +60547,7 @@
         "name": "CommonStatsFlag",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L431-L485"
+      "specLocation": "_types/common.ts#L432-L486"
     },
     {
       "kind": "type_alias",
@@ -60187,7 +60555,7 @@
         "name": "CommonStatsFlags",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L487-L487",
+      "specLocation": "_types/common.ts#L488-L488",
       "type": {
         "kind": "union_of",
         "items": [
@@ -60693,7 +61061,7 @@
           }
         }
       ],
-      "specLocation": "_types/Retriever.ts#L228-L245"
+      "specLocation": "_types/Retriever.ts#L236-L253"
     },
     {
       "kind": "enum",
@@ -60707,7 +61075,7 @@
         "name": "DiversifyRetrieverTypes",
         "namespace": "_types"
       },
-      "specLocation": "_types/Retriever.ts#L224-L226"
+      "specLocation": "_types/Retriever.ts#L232-L234"
     },
     {
       "kind": "interface",
@@ -63037,7 +63405,7 @@
           }
         }
       ],
-      "specLocation": "_types/common.ts#L370-L402"
+      "specLocation": "_types/common.ts#L371-L403"
     },
     {
       "kind": "interface",
@@ -63268,7 +63636,7 @@
           }
         }
       ],
-      "specLocation": "_types/common.ts#L355-L368"
+      "specLocation": "_types/common.ts#L356-L369"
     },
     {
       "kind": "interface",
@@ -63878,7 +64246,7 @@
         "name": "Level",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L266-L270"
+      "specLocation": "_types/common.ts#L267-L271"
     },
     {
       "kind": "enum",
@@ -64893,7 +65261,7 @@
         "name": "NodeStatsLevel",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L272-L276"
+      "specLocation": "_types/common.ts#L273-L277"
     },
     {
       "kind": "enum",
@@ -64936,7 +65304,7 @@
         "name": "OpType",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L278-L287"
+      "specLocation": "_types/common.ts#L279-L288"
     },
     {
       "kind": "type_alias",
@@ -65741,7 +66109,7 @@
         "name": "Refresh",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L289-L296"
+      "specLocation": "_types/common.ts#L290-L297"
     },
     {
       "kind": "interface",
@@ -66971,7 +67339,7 @@
           }
         }
       ],
-      "specLocation": "_types/Retriever.ts#L206-L215"
+      "specLocation": "_types/Retriever.ts#L214-L223"
     },
     {
       "kind": "type_alias",
@@ -67776,7 +68144,7 @@
         "name": "SearchType",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L298-L303"
+      "specLocation": "_types/common.ts#L299-L304"
     },
     {
       "kind": "interface",
@@ -68382,7 +68750,7 @@
         "name": "Slices",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L404-L409",
+      "specLocation": "_types/common.ts#L405-L410",
       "type": {
         "kind": "union_of",
         "items": [
@@ -68415,7 +68783,7 @@
         "name": "SlicesCalculation",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L411-L419"
+      "specLocation": "_types/common.ts#L412-L420"
     },
     {
       "kind": "type_alias",
@@ -68910,7 +69278,7 @@
         "name": "SuggestMode",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L305-L318"
+      "specLocation": "_types/common.ts#L306-L319"
     },
     {
       "kind": "type_alias",
@@ -69116,6 +69484,28 @@
               "stability": "stable"
             },
             "stack": {
+              "since": "8.19.0",
+              "stability": "stable"
+            }
+          },
+          "description": "Whether to return the documents from the nested retriever as they are, without reranking them, if the reranking fails.\nIf `false`, a reranking failure fails the request.",
+          "name": "allow_rerank_failures",
+          "required": false,
+          "serverDefault": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "boolean",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "availability": {
+            "serverless": {
+              "stability": "stable"
+            },
+            "stack": {
               "since": "9.2.0",
               "stability": "stable"
             }
@@ -69132,7 +69522,7 @@
           }
         }
       ],
-      "specLocation": "_types/Retriever.ts#L187-L204"
+      "specLocation": "_types/Retriever.ts#L187-L212"
     },
     {
       "kind": "enum",
@@ -69150,7 +69540,7 @@
         "name": "ThreadSortOrder",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L333-L338"
+      "specLocation": "_types/common.ts#L334-L339"
     },
     {
       "kind": "enum",
@@ -69180,7 +69570,7 @@
         "name": "ThreadType",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L320-L331"
+      "specLocation": "_types/common.ts#L321-L332"
     },
     {
       "kind": "type_alias",
@@ -69675,7 +70065,7 @@
         "name": "WaitForActiveShardOptions",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L340-L344"
+      "specLocation": "_types/common.ts#L341-L345"
     },
     {
       "kind": "type_alias",
@@ -69734,7 +70124,7 @@
         "name": "WaitForEvents",
         "namespace": "_types"
       },
-      "specLocation": "_types/common.ts#L346-L353"
+      "specLocation": "_types/common.ts#L347-L354"
     },
     {
       "kind": "interface",
@@ -93917,9 +94307,9 @@
       },
       "properties": [
         {
-          "description": "The maximum size of a chunk in words.\nThis value cannot be lower than `20` (for `sentence` strategy) or `10` (for `word` strategy).\nThis value should not exceed the window size for the associated model.",
+          "description": "The maximum size of a chunk in words.\nIt is required for the `sentence`, `word` and `recursive` strategies, and not allowed for the `none` strategy.\nIf it is the only setting, the documents are chunked by sentence, without overlap.\nIf no chunking settings are given, the documents are chunked by sentence, without overlap, and the maximum size of a chunk is the window size of the reranking model.",
           "name": "max_chunk_size",
-          "required": true,
+          "required": false,
           "serverDefault": 250,
           "type": {
             "kind": "instance_of",
@@ -93998,7 +94388,7 @@
           }
         }
       ],
-      "specLocation": "_types/mapping/ChunkingSettings.ts#L29-L33"
+      "specLocation": "_types/mapping/ChunkingSettings.ts#L29-L39"
     },
     {
       "kind": "interface",
@@ -163326,7 +163716,7 @@
         "name": "LifecycleExplain",
         "namespace": "ilm.explain_lifecycle"
       },
-      "specLocation": "ilm/explain_lifecycle/types.ts#L75-L78",
+      "specLocation": "ilm/explain_lifecycle/types.ts#L80-L83",
       "type": {
         "kind": "union_of",
         "items": [
@@ -163812,7 +164202,7 @@
           }
         }
       ],
-      "specLocation": "ilm/explain_lifecycle/types.ts#L80-L85"
+      "specLocation": "ilm/explain_lifecycle/types.ts#L85-L90"
     },
     {
       "kind": "interface",
@@ -163839,9 +164229,27 @@
             "kind": "literal_value",
             "value": false
           }
+        },
+        {
+          "availability": {
+            "stack": {
+              "since": "9.6.0",
+              "stability": "stable"
+            }
+          },
+          "description": "The reason why the index is not managed by index lifecycle management.",
+          "name": "unmanaged_reason",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
         }
       ],
-      "specLocation": "ilm/explain_lifecycle/types.ts#L70-L73"
+      "specLocation": "ilm/explain_lifecycle/types.ts#L70-L78"
     },
     {
       "kind": "request",
@@ -165668,6 +166076,24 @@
           }
         },
         {
+          "availability": {
+            "stack": {
+              "since": "9.6.0",
+              "stability": "stable"
+            }
+          },
+          "description": "If `true`, the data stream is managed by the minimum data stream lifecycle, because it is a time series data stream\nwithout a configured lifecycle and the minimum lifecycle is enabled. Only present when `true`.",
+          "name": "minimum_lifecycle_enabled",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "boolean",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
           "description": "Name of the data stream.",
           "name": "name",
           "required": true,
@@ -165794,7 +166220,7 @@
           }
         }
       ],
-      "specLocation": "indices/_types/DataStream.ts#L55-L153"
+      "specLocation": "indices/_types/DataStream.ts#L55-L159"
     },
     {
       "kind": "interface",
@@ -165972,7 +166398,7 @@
           }
         }
       ],
-      "specLocation": "indices/_types/DataStream.ts#L162-L187"
+      "specLocation": "indices/_types/DataStream.ts#L168-L193"
     },
     {
       "kind": "interface",
@@ -166307,7 +166733,7 @@
           }
         }
       ],
-      "specLocation": "indices/_types/DataStream.ts#L155-L160"
+      "specLocation": "indices/_types/DataStream.ts#L161-L166"
     },
     {
       "kind": "interface",
@@ -166350,7 +166776,7 @@
           }
         }
       ],
-      "specLocation": "indices/_types/DataStream.ts#L189-L193"
+      "specLocation": "indices/_types/DataStream.ts#L195-L199"
     },
     {
       "kind": "interface",
@@ -175713,9 +176139,20 @@
               "namespace": "_builtins"
             }
           }
+        },
+        {
+          "name": "minimum_lifecycle_enabled",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "boolean",
+              "namespace": "_builtins"
+            }
+          }
         }
       ],
-      "specLocation": "indices/explain_data_lifecycle/IndicesExplainDataLifecycleResponse.ts#L31-L86"
+      "specLocation": "indices/explain_data_lifecycle/IndicesExplainDataLifecycleResponse.ts#L31-L91"
     },
     {
       "kind": "request",
@@ -177338,9 +177775,27 @@
               "namespace": "indices._types"
             }
           }
+        },
+        {
+          "availability": {
+            "stack": {
+              "since": "9.6.0",
+              "stability": "stable"
+            }
+          },
+          "description": "If `true`, the data stream is managed by the minimum data stream lifecycle. Only present when `true`.",
+          "name": "minimum_lifecycle_enabled",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "boolean",
+              "namespace": "_builtins"
+            }
+          }
         }
       ],
-      "specLocation": "indices/get_data_lifecycle/IndicesGetDataLifecycleResponse.ts#L31-L34"
+      "specLocation": "indices/get_data_lifecycle/IndicesGetDataLifecycleResponse.ts#L31-L39"
     },
     {
       "kind": "request",
@@ -261155,6 +261610,1144 @@
     {
       "kind": "interface",
       "name": {
+        "name": "QueryResult",
+        "namespace": "prometheus._types"
+      },
+      "properties": [
+        {
+          "description": "The type of the result: `vector` for an instant query, `matrix` for a range query.",
+          "name": "resultType",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The result series. Sample values are JSON strings, including `NaN`, `+Inf` and `-Inf`.",
+          "name": "result",
+          "required": true,
+          "type": {
+            "kind": "array_of",
+            "value": {
+              "kind": "user_defined_value"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/_types/QueryResult.ts#L22-L31"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Get Prometheus label values.\n\nGet the sorted deduplicated values of one label on the matching time series.\nLabel names can use the OpenMetrics `U__` encoding for characters that are not valid in Prometheus label names.\nAn unknown label returns an empty list.\nThe endpoint mirrors the Prometheus `/api/v1/label/{name}/values` endpoint.",
+      "examples": {
+        "PrometheusLabelValuesRequestExample1": {
+          "description": "Get the values of the `job` label.",
+          "method_request": "GET /_prometheus/api/v1/label/job/values",
+          "summary": "Label values"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.label_values"
+      },
+      "path": [
+        {
+          "description": "The name of the label.",
+          "name": "name",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "codegenName": "match",
+          "description": "Repeated series selectors, for example `up{job=\"prometheus\"}`. If you omit all of them, every series in the time range is considered.",
+          "name": "match[]",
+          "required": false,
+          "type": {
+            "kind": "array_of",
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          }
+        },
+        {
+          "description": "The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to 24 hours before `end`.",
+          "name": "start",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to the current time.",
+          "name": "end",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of label values to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/label_values/PrometheusLabelValuesRequest.ts#L24-L83"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "description": "The sorted label values.",
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusLabelValuesResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/label/job/values`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": [\n    \"api\",\n    \"prometheus\"\n  ]\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.label_values"
+      },
+      "specLocation": "prometheus/label_values/PrometheusLabelValuesResponse.ts#L20-L35"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Get Prometheus label names.\n\nGet the sorted names of the labels present on the matching time series.\nThe endpoint mirrors the Prometheus `/api/v1/labels` endpoint.",
+      "examples": {
+        "PrometheusLabelsRequestExample1": {
+          "description": "Get the label names of the series that match `up`.",
+          "method_request": "GET /_prometheus/api/v1/labels?match[]=up",
+          "summary": "Label names"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.labels"
+      },
+      "path": [
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "codegenName": "match",
+          "description": "Repeated series selectors, for example `up{job=\"prometheus\"}`. If you omit all of them, every series in the time range is considered.",
+          "name": "match[]",
+          "required": false,
+          "type": {
+            "kind": "array_of",
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          }
+        },
+        {
+          "description": "The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to 24 hours before `end`.",
+          "name": "start",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to the current time.",
+          "name": "end",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of label names to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/labels/PrometheusLabelsRequest.ts#L24-L77"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "description": "The sorted label names.",
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusLabelsResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/labels`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": [\n    \"__name__\",\n    \"instance\",\n    \"job\"\n  ]\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.labels"
+      },
+      "specLocation": "prometheus/labels/PrometheusLabelsResponse.ts#L20-L35"
+    },
+    {
+      "kind": "interface",
+      "name": {
+        "name": "MetricMetadata",
+        "namespace": "prometheus.metadata"
+      },
+      "properties": [
+        {
+          "description": "The metric type, such as `counter`, `gauge` or `histogram`.",
+          "name": "type",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The help text. It is always an empty string.",
+          "name": "help",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The metric unit, or an empty string if there is none.",
+          "name": "unit",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/metadata/types.ts#L20-L33"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Get Prometheus metric metadata.\n\nGet the type and unit of the metrics in time series data streams, over a fixed 24-hour lookback.\nThe `help` field is always an empty string.\nThe endpoint mirrors the Prometheus `/api/v1/metadata` endpoint, without `match[]`, `start` and `end`.",
+      "examples": {
+        "PrometheusMetadataRequestExample1": {
+          "description": "Get the metadata of one metric.",
+          "method_request": "GET /_prometheus/api/v1/metadata?metric=http_requests_total",
+          "summary": "Metric metadata"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.metadata"
+      },
+      "path": [
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "description": "Restricts the response to one metric name.",
+          "name": "metric",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of distinct metrics to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of metadata entries to return for each metric. `0` means no limit from the request.",
+          "name": "limit_per_metric",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/metadata/PrometheusMetadataRequest.ts#L24-L71"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "description": "The metadata entries, keyed by metric name.",
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "dictionary_of",
+              "key": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              },
+              "singleKey": false,
+              "value": {
+                "kind": "array_of",
+                "value": {
+                  "kind": "instance_of",
+                  "type": {
+                    "name": "MetricMetadata",
+                    "namespace": "prometheus.metadata"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusMetadataResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/metadata`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"http_requests_total\": [\n      {\n        \"type\": \"counter\",\n        \"help\": \"\",\n        \"unit\": \"\"\n      }\n    ]\n  }\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.metadata"
+      },
+      "specLocation": "prometheus/metadata/PrometheusMetadataResponse.ts#L23-L38"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Run a PromQL instant query.\n\nEvaluate a PromQL expression at a single instant and return vector data.\nThe endpoint mirrors the Prometheus `/api/v1/query` endpoint.\nPOST requests carry the parameters as an `application/x-www-form-urlencoded` body and are accepted only on authenticated TLS connections.",
+      "examples": {
+        "PrometheusQueryRequestExample1": {
+          "description": "Evaluate `up` at one instant.",
+          "method_request": "GET /_prometheus/api/v1/query?query=up&time=2026-07-09T22:10:00Z",
+          "summary": "Instant query"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.query"
+      },
+      "path": [
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "description": "The PromQL expression to evaluate.",
+          "name": "query",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The evaluation instant, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to the current time.",
+          "name": "time",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of series to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "The evaluation timeout, as a number of seconds or a duration such as `30s`.\nIt must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting.",
+          "name": "timeout",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/query/PrometheusQueryRequest.ts#L24-L77"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "QueryResult",
+                "namespace": "prometheus._types"
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusQueryResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/query`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"resultType\": \"vector\",\n    \"result\": [\n      {\n        \"metric\": {\n          \"__name__\": \"up\",\n          \"job\": \"prometheus\",\n          \"instance\": \"localhost:9090\"\n        },\n        \"value\": [\n          1783635000,\n          \"1\"\n        ]\n      }\n    ]\n  }\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.query"
+      },
+      "specLocation": "prometheus/query/PrometheusQueryResponse.ts#L22-L34"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Run a PromQL range query.\n\nEvaluate a PromQL expression over a time range and return matrix data.\nThe endpoint mirrors the Prometheus `/api/v1/query_range` endpoint.",
+      "examples": {
+        "PrometheusQueryRangeRequestExample1": {
+          "description": "Evaluate `rate(http_requests_total[5m])` every 15 seconds over one minute.",
+          "method_request": "GET /_prometheus/api/v1/query_range?query=rate(http_requests_total[5m])&start=2026-07-09T22:00:00Z&end=2026-07-09T22:01:00Z&step=15s",
+          "summary": "Range query"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.query_range"
+      },
+      "path": [
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "description": "The PromQL expression to evaluate.",
+          "name": "query",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The start of the range, as an RFC 3339 timestamp or Unix time in seconds.",
+          "name": "start",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The end of the range, as an RFC 3339 timestamp or Unix time in seconds.",
+          "name": "end",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The resolution between samples, as a number of seconds or a duration such as `30s` or `1h30m`.",
+          "name": "step",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of series to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "The evaluation timeout, as a number of seconds or a duration such as `30s`.\nIt must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting.",
+          "name": "timeout",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/query_range/PrometheusQueryRangeRequest.ts#L24-L83"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "QueryResult",
+                "namespace": "prometheus._types"
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusQueryRangeResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/query_range`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": {\n    \"resultType\": \"matrix\",\n    \"result\": [\n      {\n        \"metric\": {\n          \"job\": \"api\",\n          \"instance\": \"api-1:8080\"\n        },\n        \"values\": [\n          [\n            1783634400,\n            \"0.5\"\n          ],\n          [\n            1783634415,\n            \"0.52\"\n          ],\n          [\n            1783634430,\n            \"0.51\"\n          ]\n        ]\n      }\n    ]\n  }\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.query_range"
+      },
+      "specLocation": "prometheus/query_range/PrometheusQueryRangeResponse.ts#L22-L34"
+    },
+    {
+      "kind": "type_alias",
+      "description": "A Prometheus remote write 1.0 `WriteRequest` protobuf message, usually snappy-compressed.",
+      "name": {
+        "name": "PrometheusWriteMessage",
+        "namespace": "prometheus.remote_write"
+      },
+      "specLocation": "prometheus/remote_write/types.ts#L20-L23",
+      "type": {
+        "kind": "instance_of",
+        "type": {
+          "name": "binary",
+          "namespace": "_builtins"
+        }
+      }
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "value",
+        "codegenName": "write_message",
+        "value": {
+          "kind": "instance_of",
+          "type": {
+            "name": "PrometheusWriteMessage",
+            "namespace": "prometheus.remote_write"
+          }
+        }
+      },
+      "description": "Ingest Prometheus remote write data.\n\nIndex Prometheus time series into metrics data streams.\nThe request body is a Prometheus remote write 1.0 message: a protobuf `WriteRequest` sent with the content type `application/x-protobuf`, usually snappy-compressed (`Content-Encoding: snappy`).\nA message that declares another `proto` parameter in its content type is rejected with `415 Unsupported Media Type`, so that Prometheus can fall back to remote write 1.0.\nSamples go to the `metrics-{dataset}.prometheus-{namespace}` data stream.\nIn 9.6 and later, exemplars go to the `exemplars-{dataset}.prometheus-{namespace}` data stream.\nThe `data_stream_dataset` and `data_stream_namespace` labels of a time series override the dataset and namespace from the path.",
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.remote_write"
+      },
+      "path": [
+        {
+          "description": "The data stream dataset. The value is sanitized rather than rejected.",
+          "name": "dataset",
+          "required": false,
+          "serverDefault": "generic",
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The data stream namespace. The value is sanitized rather than rejected.",
+          "name": "namespace",
+          "required": false,
+          "serverDefault": "default",
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        }
+      ],
+      "query": [],
+      "specLocation": "prometheus/remote_write/PrometheusRemoteWriteRequest.ts#L24-L74"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "no_body"
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.remote_write"
+      },
+      "specLocation": "prometheus/remote_write/PrometheusRemoteWriteResponse.ts#L22-L30"
+    },
+    {
+      "kind": "request",
+      "attachedBehaviors": [
+        "CommonQueryParameters"
+      ],
+      "body": {
+        "kind": "no_body"
+      },
+      "description": "Find Prometheus series.\n\nGet the time series that match the given selectors.\nThe endpoint mirrors the Prometheus `/api/v1/series` endpoint.",
+      "examples": {
+        "PrometheusSeriesRequestExample1": {
+          "description": "Find the series that match `up`.",
+          "method_request": "GET /_prometheus/api/v1/series?match[]=up",
+          "summary": "Series"
+        }
+      },
+      "inherits": {
+        "type": {
+          "name": "RequestBase",
+          "namespace": "_types"
+        }
+      },
+      "name": {
+        "name": "Request",
+        "namespace": "prometheus.series"
+      },
+      "path": [
+        {
+          "description": "An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.\nIf you omit it, the default expression `metrics-*` is used.\nOnly indices with `index.mode: time_series` are considered.",
+          "name": "index",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "IndexName",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "query": [
+        {
+          "codegenName": "match",
+          "description": "Repeated series selectors, for example `up{job=\"prometheus\"}`. At least one is required.",
+          "name": "match[]",
+          "required": true,
+          "type": {
+            "kind": "array_of",
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          }
+        },
+        {
+          "description": "The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to 24 hours before `end`.",
+          "name": "start",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.\nDefaults to the current time.",
+          "name": "end",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "string",
+              "namespace": "_builtins"
+            }
+          }
+        },
+        {
+          "description": "The maximum number of series to return. `0` means no limit from the request.",
+          "name": "limit",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "integer",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "prometheus/series/PrometheusSeriesRequest.ts#L24-L77"
+    },
+    {
+      "kind": "response",
+      "body": {
+        "kind": "properties",
+        "properties": [
+          {
+            "description": "The status of the request: `success`.",
+            "name": "status",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            }
+          },
+          {
+            "description": "The label sets of the matching series.",
+            "name": "data",
+            "required": true,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "dictionary_of",
+                "key": {
+                  "kind": "instance_of",
+                  "type": {
+                    "name": "string",
+                    "namespace": "_builtins"
+                  }
+                },
+                "singleKey": false,
+                "value": {
+                  "kind": "instance_of",
+                  "type": {
+                    "name": "string",
+                    "namespace": "_builtins"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "Warnings, such as a notice that the results were truncated because of `limit`.",
+            "name": "warnings",
+            "required": false,
+            "type": {
+              "kind": "array_of",
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "examples": {
+        "PrometheusSeriesResponseExample1": {
+          "description": "A successful response from `GET /_prometheus/api/v1/series`.",
+          "summary": "A successful response",
+          "value": "{\n  \"status\": \"success\",\n  \"data\": [\n    {\n      \"__name__\": \"up\",\n      \"job\": \"prometheus\",\n      \"instance\": \"localhost:9090\"\n    }\n  ]\n}"
+        }
+      },
+      "name": {
+        "name": "Response",
+        "namespace": "prometheus.series"
+      },
+      "specLocation": "prometheus/series/PrometheusSeriesResponse.ts#L22-L37"
+    },
+    {
+      "kind": "interface",
+      "name": {
         "name": "BuildInfo",
         "namespace": "prometheus.status_buildinfo"
       },
@@ -313580,7 +315173,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L514-L516"
+      "specLocation": "xpack/usage/types.ts#L520-L522"
     },
     {
       "kind": "interface",
@@ -313816,7 +315409,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L518-L521"
+      "specLocation": "xpack/usage/types.ts#L524-L527"
     },
     {
       "kind": "interface",
@@ -313876,7 +315469,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L188-L193"
+      "specLocation": "xpack/usage/types.ts#L194-L199"
     },
     {
       "kind": "interface",
@@ -313910,7 +315503,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L195-L204"
+      "specLocation": "xpack/usage/types.ts#L201-L210"
     },
     {
       "kind": "interface",
@@ -313957,7 +315550,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L206-L222"
+      "specLocation": "xpack/usage/types.ts#L212-L228"
     },
     {
       "kind": "interface",
@@ -313985,7 +315578,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L181-L186"
+      "specLocation": "xpack/usage/types.ts#L187-L192"
     },
     {
       "kind": "interface",
@@ -314032,7 +315625,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L163-L179"
+      "specLocation": "xpack/usage/types.ts#L169-L185"
     },
     {
       "kind": "interface",
@@ -314124,9 +315717,27 @@
               "namespace": "xpack.usage"
             }
           }
+        },
+        {
+          "availability": {
+            "stack": {
+              "since": "9.6.0",
+              "stability": "stable"
+            }
+          },
+          "description": "The number of time series data streams without a configured lifecycle that are managed by the minimum lifecycle.\nNot reported in serverless.",
+          "name": "minimum_lifecycle_count",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L131-L161"
+      "specLocation": "xpack/usage/types.ts#L131-L167"
     },
     {
       "kind": "interface",
@@ -314284,7 +315895,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L224-L235"
+      "specLocation": "xpack/usage/types.ts#L230-L241"
     },
     {
       "kind": "interface",
@@ -314361,7 +315972,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L523-L533"
+      "specLocation": "xpack/usage/types.ts#L529-L539"
     },
     {
       "kind": "interface",
@@ -314431,7 +316042,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L535-L538"
+      "specLocation": "xpack/usage/types.ts#L541-L544"
     },
     {
       "kind": "interface",
@@ -314518,7 +316129,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L237-L245"
+      "specLocation": "xpack/usage/types.ts#L243-L251"
     },
     {
       "kind": "interface",
@@ -314583,7 +316194,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L247-L253"
+      "specLocation": "xpack/usage/types.ts#L253-L259"
     },
     {
       "kind": "interface",
@@ -314648,7 +316259,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L255-L261"
+      "specLocation": "xpack/usage/types.ts#L261-L267"
     },
     {
       "kind": "interface",
@@ -314680,7 +316291,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L263-L266"
+      "specLocation": "xpack/usage/types.ts#L269-L272"
     },
     {
       "kind": "interface",
@@ -314756,7 +316367,218 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L268-L275"
+      "specLocation": "xpack/usage/types.ts#L274-L281"
+    },
+    {
+      "kind": "interface",
+      "inherits": {
+        "type": {
+          "name": "Base",
+          "namespace": "xpack.usage"
+        }
+      },
+      "name": {
+        "name": "Esql",
+        "namespace": "xpack.usage"
+      },
+      "properties": [
+        {
+          "description": "Per-feature usage counters, keyed by ES|QL source command or language\nfeature (for example `where`, `sort`, `stats`, `lookup_join`). Each value\ncounts how many queries used that feature. Every known feature has an\nentry; unused features report 0.",
+          "name": "features",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "long",
+                "namespace": "_types"
+              }
+            }
+          }
+        },
+        {
+          "description": "Query counters keyed by client type, plus an `_all` entry that aggregates\nevery client type. Currently all queries are recorded under `rest`, so\n`kibana` is always 0; `_all` holds the total.",
+          "name": "queries",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "EsqlQueries",
+                "namespace": "xpack.usage"
+              }
+            }
+          }
+        },
+        {
+          "description": "Per-function usage counters, keyed by ES|QL function name (for example\n`max`, `coalesce`, `to_long`). Each value counts how many queries used that\nfunction. Every registered function has an entry; unused functions report\n0.",
+          "name": "functions",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "long",
+                "namespace": "_types"
+              }
+            }
+          }
+        },
+        {
+          "description": "Per-setting usage counters, keyed by ES|QL query setting name (for example\n`time_zone`, `unmapped_fields`). Each value counts how many queries\nsupplied that setting, either in the request body or with `SET` in the\nquery. A setting supplied both ways is counted once.",
+          "name": "settings",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "long",
+                "namespace": "_types"
+              }
+            }
+          }
+        },
+        {
+          "description": "Histogram of query execution times. Each query is counted in exactly one\nbucket, the one its `took` time falls in.",
+          "name": "took",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "EsqlTook",
+              "namespace": "xpack.usage"
+            }
+          }
+        },
+        {
+          "description": "Per-setting usage counters broken down by the setting's effective value in\neach query, whether the query supplied it or used the default. Keyed by\nES|QL query setting name. Each value maps a value category to a count.",
+          "name": "resolved_settings",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "dictionary_of",
+              "key": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              },
+              "singleKey": false,
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "long",
+                  "namespace": "_types"
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "Like `settings`, but counts the settings set inside the definitions of the\nviews a query uses. Counted separately from the query's own settings.",
+          "name": "view_settings",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "instance_of",
+              "type": {
+                "name": "long",
+                "namespace": "_types"
+              }
+            }
+          }
+        },
+        {
+          "description": "Like `resolved_settings`, but for the views a query uses: counts the\neffective value of each setting in the view definitions, whether a view set\nit or used the default. Counted separately from the query's own settings.",
+          "name": "view_resolved_settings",
+          "required": true,
+          "type": {
+            "kind": "dictionary_of",
+            "key": {
+              "kind": "instance_of",
+              "type": {
+                "name": "string",
+                "namespace": "_builtins"
+              }
+            },
+            "singleKey": false,
+            "value": {
+              "kind": "dictionary_of",
+              "key": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "string",
+                  "namespace": "_builtins"
+                }
+              },
+              "singleKey": false,
+              "value": {
+                "kind": "instance_of",
+                "type": {
+                  "name": "long",
+                  "namespace": "_types"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "specLocation": "xpack/usage/types.ts#L546-L596"
     },
     {
       "kind": "interface",
@@ -314818,6 +316640,170 @@
     {
       "kind": "interface",
       "name": {
+        "name": "EsqlQueries",
+        "namespace": "xpack.usage"
+      },
+      "properties": [
+        {
+          "description": "Number of queries run by this client type.",
+          "name": "total",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Number of queries from this client type that failed.",
+          "name": "failed",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "xpack/usage/types.ts#L598-L603"
+    },
+    {
+      "kind": "interface",
+      "name": {
+        "name": "EsqlTook",
+        "namespace": "xpack.usage"
+      },
+      "properties": [
+        {
+          "description": "Queries that took less than 10 milliseconds.",
+          "name": "lt_10ms",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 10 milliseconds and less than 100 milliseconds.",
+          "name": "lt_100ms",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 100 milliseconds and less than 1 second.",
+          "name": "lt_1s",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 1 second and less than 10 seconds.",
+          "name": "lt_10s",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 10 seconds and less than 1 minute.",
+          "name": "lt_1m",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 1 minute and less than 10 minutes.",
+          "name": "lt_10m",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 10 minutes and less than 1 hour.",
+          "name": "lt_1h",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 1 hour and less than 10 hours.",
+          "name": "lt_10h",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took at least 10 hours and less than 1 day.",
+          "name": "lt_1d",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        },
+        {
+          "description": "Queries that took 1 day or more.",
+          "name": "gt_1d",
+          "required": true,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
+        }
+      ],
+      "specLocation": "xpack/usage/types.ts#L605-L626"
+    },
+    {
+      "kind": "interface",
+      "name": {
         "name": "FeatureToggle",
         "namespace": "xpack.usage"
       },
@@ -314861,7 +316847,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L540-L542"
+      "specLocation": "xpack/usage/types.ts#L628-L630"
     },
     {
       "kind": "interface",
@@ -314920,7 +316906,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L679-L691"
+      "specLocation": "xpack/usage/types.ts#L767-L779"
     },
     {
       "kind": "interface",
@@ -314976,7 +316962,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L711-L721"
+      "specLocation": "xpack/usage/types.ts#L805-L815"
     },
     {
       "kind": "interface",
@@ -315003,7 +316989,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L291-L293"
+      "specLocation": "xpack/usage/types.ts#L297-L299"
     },
     {
       "kind": "interface",
@@ -315038,7 +317024,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L313-L316"
+      "specLocation": "xpack/usage/types.ts#L319-L322"
     },
     {
       "kind": "interface",
@@ -315070,7 +317056,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L308-L311"
+      "specLocation": "xpack/usage/types.ts#L314-L317"
     },
     {
       "kind": "interface",
@@ -315149,7 +317135,7 @@
         {
           "description": "The number of data streams in this index mode that are managed by index lifecycle management.",
           "name": "data_streams_managed_by_ilm",
-          "required": true,
+          "required": false,
           "type": {
             "kind": "instance_of",
             "type": {
@@ -315169,9 +317155,27 @@
               "namespace": "_types"
             }
           }
+        },
+        {
+          "availability": {
+            "stack": {
+              "since": "9.6.0",
+              "stability": "stable"
+            }
+          },
+          "description": "The number of data streams in this index mode that are managed by the minimum lifecycle. These are also included in `data_streams_managed_by_dlm`.\nNot reported when index lifecycle management is unavailable.",
+          "name": "data_streams_managed_by_minimum_lifecycle",
+          "required": false,
+          "type": {
+            "kind": "instance_of",
+            "type": {
+              "name": "long",
+              "namespace": "_types"
+            }
+          }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L693-L709"
+      "specLocation": "xpack/usage/types.ts#L781-L803"
     },
     {
       "kind": "interface",
@@ -315224,7 +317228,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L318-L321"
+      "specLocation": "xpack/usage/types.ts#L324-L327"
     },
     {
       "kind": "interface",
@@ -315300,7 +317304,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L544-L550"
+      "specLocation": "xpack/usage/types.ts#L632-L638"
     },
     {
       "kind": "interface",
@@ -315429,7 +317433,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L552-L559"
+      "specLocation": "xpack/usage/types.ts#L640-L647"
     },
     {
       "kind": "interface",
@@ -315450,7 +317454,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L406-L408"
+      "specLocation": "xpack/usage/types.ts#L412-L414"
     },
     {
       "kind": "interface",
@@ -315504,7 +317508,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L328-L333"
+      "specLocation": "xpack/usage/types.ts#L334-L339"
     },
     {
       "kind": "interface",
@@ -315547,7 +317551,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L335-L339"
+      "specLocation": "xpack/usage/types.ts#L341-L345"
     },
     {
       "kind": "interface",
@@ -315568,7 +317572,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L345-L347"
+      "specLocation": "xpack/usage/types.ts#L351-L353"
     },
     {
       "kind": "interface",
@@ -315589,7 +317593,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L341-L343"
+      "specLocation": "xpack/usage/types.ts#L347-L349"
     },
     {
       "kind": "interface",
@@ -315649,7 +317653,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L349-L357"
+      "specLocation": "xpack/usage/types.ts#L355-L363"
     },
     {
       "kind": "interface",
@@ -315703,7 +317707,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L378-L383"
+      "specLocation": "xpack/usage/types.ts#L384-L389"
     },
     {
       "kind": "interface",
@@ -315724,7 +317728,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L385-L387"
+      "specLocation": "xpack/usage/types.ts#L391-L393"
     },
     {
       "kind": "interface",
@@ -315778,7 +317782,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L359-L364"
+      "specLocation": "xpack/usage/types.ts#L365-L370"
     },
     {
       "kind": "interface",
@@ -315821,7 +317825,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L389-L393"
+      "specLocation": "xpack/usage/types.ts#L395-L399"
     },
     {
       "kind": "interface",
@@ -315892,7 +317896,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L366-L376"
+      "specLocation": "xpack/usage/types.ts#L372-L382"
     },
     {
       "kind": "interface",
@@ -315990,7 +317994,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L395-L404"
+      "specLocation": "xpack/usage/types.ts#L401-L410"
     },
     {
       "kind": "interface",
@@ -316022,7 +318026,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L323-L326"
+      "specLocation": "xpack/usage/types.ts#L329-L332"
     },
     {
       "kind": "interface",
@@ -316071,7 +318075,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L561-L564"
+      "specLocation": "xpack/usage/types.ts#L649-L652"
     },
     {
       "kind": "interface",
@@ -316115,7 +318119,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L295-L298"
+      "specLocation": "xpack/usage/types.ts#L301-L304"
     },
     {
       "kind": "interface",
@@ -316180,7 +318184,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L300-L306"
+      "specLocation": "xpack/usage/types.ts#L306-L312"
     },
     {
       "kind": "interface",
@@ -316234,7 +318238,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L410-L415"
+      "specLocation": "xpack/usage/types.ts#L416-L421"
     },
     {
       "kind": "interface",
@@ -316420,7 +318424,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L597-L606"
+      "specLocation": "xpack/usage/types.ts#L685-L694"
     },
     {
       "kind": "interface",
@@ -316441,7 +318445,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L417-L419"
+      "specLocation": "xpack/usage/types.ts#L423-L425"
     },
     {
       "kind": "request",
@@ -316671,6 +318675,17 @@
               "kind": "instance_of",
               "type": {
                 "name": "Eql",
+                "namespace": "xpack.usage"
+              }
+            }
+          },
+          {
+            "name": "esql",
+            "required": true,
+            "type": {
+              "kind": "instance_of",
+              "type": {
+                "name": "Esql",
                 "namespace": "xpack.usage"
               }
             }
@@ -316956,7 +318971,7 @@
         "name": "Response",
         "namespace": "xpack.usage"
       },
-      "specLocation": "xpack/usage/XPackUsageResponse.ts#L48-L112"
+      "specLocation": "xpack/usage/XPackUsageResponse.ts#L49-L114"
     },
     {
       "kind": "interface",
@@ -316988,7 +319003,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L421-L424"
+      "specLocation": "xpack/usage/types.ts#L427-L430"
     },
     {
       "kind": "interface",
@@ -317018,7 +319033,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L426-L428"
+      "specLocation": "xpack/usage/types.ts#L432-L434"
     },
     {
       "kind": "interface",
@@ -317185,7 +319200,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L430-L445"
+      "specLocation": "xpack/usage/types.ts#L436-L451"
     },
     {
       "kind": "interface",
@@ -317234,7 +319249,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L608-L612"
+      "specLocation": "xpack/usage/types.ts#L696-L700"
     },
     {
       "kind": "interface",
@@ -317404,7 +319419,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L614-L627"
+      "specLocation": "xpack/usage/types.ts#L702-L715"
     },
     {
       "kind": "interface",
@@ -317447,7 +319462,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L447-L451"
+      "specLocation": "xpack/usage/types.ts#L453-L457"
     },
     {
       "kind": "interface",
@@ -317468,7 +319483,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L459-L461"
+      "specLocation": "xpack/usage/types.ts#L465-L467"
     },
     {
       "kind": "interface",
@@ -317622,7 +319637,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L463-L500"
+      "specLocation": "xpack/usage/types.ts#L469-L506"
     },
     {
       "kind": "interface",
@@ -317665,7 +319680,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L502-L506"
+      "specLocation": "xpack/usage/types.ts#L508-L512"
     },
     {
       "kind": "interface",
@@ -317708,7 +319723,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L453-L457"
+      "specLocation": "xpack/usage/types.ts#L459-L463"
     },
     {
       "kind": "interface",
@@ -317746,7 +319761,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L629-L632"
+      "specLocation": "xpack/usage/types.ts#L717-L720"
     },
     {
       "kind": "interface",
@@ -317806,7 +319821,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L566-L569"
+      "specLocation": "xpack/usage/types.ts#L654-L657"
     },
     {
       "kind": "interface",
@@ -317838,7 +319853,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L571-L574"
+      "specLocation": "xpack/usage/types.ts#L659-L662"
     },
     {
       "kind": "interface",
@@ -317887,7 +319902,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L634-L638"
+      "specLocation": "xpack/usage/types.ts#L722-L726"
     },
     {
       "kind": "interface",
@@ -317928,7 +319943,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L654-L666"
+      "specLocation": "xpack/usage/types.ts#L742-L754"
     },
     {
       "kind": "interface",
@@ -317969,7 +319984,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L640-L652"
+      "specLocation": "xpack/usage/types.ts#L728-L740"
     },
     {
       "kind": "interface",
@@ -318018,7 +320033,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L668-L672"
+      "specLocation": "xpack/usage/types.ts#L756-L760"
     },
     {
       "kind": "interface",
@@ -318059,7 +320074,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L592-L595"
+      "specLocation": "xpack/usage/types.ts#L680-L683"
     },
     {
       "kind": "interface",
@@ -318091,7 +320106,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L576-L578"
+      "specLocation": "xpack/usage/types.ts#L664-L666"
     },
     {
       "kind": "interface",
@@ -318178,7 +320193,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L580-L585"
+      "specLocation": "xpack/usage/types.ts#L668-L673"
     },
     {
       "kind": "interface",
@@ -318210,7 +320225,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L587-L590"
+      "specLocation": "xpack/usage/types.ts#L675-L678"
     },
     {
       "kind": "interface",
@@ -318248,7 +320263,7 @@
           }
         }
       ],
-      "specLocation": "xpack/usage/types.ts#L674-L677"
+      "specLocation": "xpack/usage/types.ts#L762-L765"
     },
     {
       "kind": "interface",
