@@ -1,5 +1,9 @@
 # request-converter change log
 
+## 9.6.3 (2026-12-01)
+* Raise UnsupportedEndpointError when an exporter reports the code ([#150](https://github.com/elastic/request-converter/pull/150))
+* Update schema for 9.6
+
 ## 9.6.2 (2026-12-01)
 * Update schema for 9.6 ([#148](https://github.com/elastic/request-converter/pull/148))
 
@@ -102,6 +106,7 @@
 ## 8.14.0 (2024-06-11)
 
 * Initial release
+
 
 
 
