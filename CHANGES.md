@@ -1,5 +1,8 @@
 # request-converter change log
 
+## 9.6.6 (2026-12-01)
+* Take UnsupportedEndpointError.api from the request ([#151](https://github.com/elastic/request-converter/pull/151))
+
 ## 9.6.5 (2026-12-01)
 * Add the CLI exporter ([#147](https://github.com/elastic/request-converter/pull/147))
 
