@@ -8,6 +8,7 @@ import {
   ExternalExporter,
   SubprocessExporter,
   WebExporter,
+  UnsupportedEndpointError,
 } from "../src/convert";
 import { ParsedRequest } from "../src/parse";
 import wasmRust from "./wasm/wasm-simple/pkg/wasm_simple";
@@ -698,6 +699,39 @@ response1 = client.search(
         {},
       ),
     ).toEqual("search\ninfo");
+  });
+
+  it("raises UnsupportedEndpointError when an external exporter reports the code", async () => {
+    const externalExporter = new ExternalExporter({
+      check: () => JSON.stringify({ return: false }),
+      convert: (json: string) => {
+        const api: string = JSON.parse(json).requests[0].api;
+        return api.startsWith("cat.")
+          ? JSON.stringify({
+              error: `no ${api}`,
+              code: "unsupported_endpoint",
+              api,
+            })
+          : JSON.stringify({ error: "bad body" });
+      },
+    });
+
+    const unsupported = await convertRequests(
+      "GET /_cat/indices",
+      externalExporter,
+      {},
+    ).catch((err) => err);
+    expect(unsupported).toBeInstanceOf(UnsupportedEndpointError);
+    expect(unsupported.api).toEqual("cat.indices");
+    expect(unsupported.message).toEqual("no cat.indices");
+
+    const failed = await convertRequests(
+      "GET /my-index/_search",
+      externalExporter,
+      {},
+    ).catch((err) => err);
+    expect(failed).toBeInstanceOf(Error);
+    expect(failed).not.toBeInstanceOf(UnsupportedEndpointError);
   });
 
   it("supports a Rust/wasm external exporter", async () => {

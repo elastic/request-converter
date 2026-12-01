@@ -6,6 +6,7 @@ export {
   ExternalFormatExporter,
   ExternalExporter,
   WebExporter,
+  UnsupportedEndpointError,
 } from "./convert";
 export {
   parseRequests,
