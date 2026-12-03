@@ -1,6 +1,6 @@
 {
   "name": "@elastic/request-converter",
-  "version": "9.6.6",
+  "version": "9.6.7",
   "description": "Elasticsearch request converter",
   "author": "Miguel Grinberg",
   "license": "Apache-2.0",
@@ -80,7 +80,7 @@
   },
   "peerDependencies": {
     "@elastic/request-converter-dotnet": "~9.6.0",
-    "@elastic/request-converter-cli": "0.1.0"
+    "@elastic/request-converter-cli": "0.2.0"
   },
   "peerDependenciesMeta": {
     "@elastic/request-converter-dotnet": {
