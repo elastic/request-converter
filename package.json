@@ -82,7 +82,7 @@
   },
   "peerDependencies": {
     "@elastic/request-converter-dotnet": "latest",
-    "@elastic/request-converter-cli": "0.1.0"
+    "@elastic/request-converter-cli": "0.2.0"
   },
   "peerDependenciesMeta": {
     "@elastic/request-converter-dotnet": {
