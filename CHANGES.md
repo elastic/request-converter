@@ -1,5 +1,8 @@
 # request-converter change log
 
+## 9.6.7 (2026-12-03)
+* Map CLI unsupported endpoint errors ([#152](https://github.com/elastic/request-converter/pull/152))
+
 ## 9.6.6 (2026-12-01)
 * Take UnsupportedEndpointError.api from the request ([#151](https://github.com/elastic/request-converter/pull/151))
 

@@ -920,6 +920,33 @@ response1 = client.search(
         ),
       ).toBe("cluster.health:indices\ninfo");
     });
+
+    it("raises UnsupportedEndpointError when the CLI reports the code", async () => {
+      const { CliExporter } = await import("../src/exporters/cli");
+      const fixture = path.join(
+        __dirname,
+        "fixtures/cli-exporter-unsupported.mjs",
+      );
+      const unsupported = await convertRequests(
+        "GET /_cat/indices",
+        new CliExporter(fixture),
+        {},
+      ).catch((err) => err);
+      expect(unsupported).toBeInstanceOf(UnsupportedEndpointError);
+      expect(unsupported.name).toEqual("UnsupportedEndpointError");
+      expect(unsupported.api).toEqual("cat.indices");
+      expect(unsupported.message).toEqual(
+        "The CLI does not support the 'cat.indices' endpoint",
+      );
+
+      const failed = await convertRequests(
+        "GET /my-index/_search",
+        new CliExporter(fixture),
+        {},
+      ).catch((err) => err);
+      expect(failed).toBeInstanceOf(Error);
+      expect(failed).not.toBeInstanceOf(UnsupportedEndpointError);
+    });
   });
 
   describe("web external exporter tests", () => {
