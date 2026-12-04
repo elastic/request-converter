@@ -22,8 +22,21 @@ export function paramSetterName(name: string): string {
   return toPascalCase(name);
 }
 
+const GO_KEYWORDS = new Set(
+  "break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var".split(
+    " ",
+  ),
+);
+
+// The enums package of an enum type, with a trailing underscore for Go
+// keywords as in go-es (e.g. `type_`).
+export function enumPackageName(typeName: TypeName): string {
+  const name = typeName.name.toLowerCase();
+  return GO_KEYWORDS.has(name) ? `${name}_` : name;
+}
+
 export function enumMemberName(name: string): string {
-  const joined = name.replace(/_/g, "");
+  const joined = name.replace(/[_.]/g, "");
   if (joined.length === 0) return "";
   return joined.charAt(0).toUpperCase() + joined.slice(1);
 }
