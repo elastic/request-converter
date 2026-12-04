@@ -53,5 +53,7 @@ if [[ "$1" != "" ]]; then
     cd $SCRIPT_DIR/.php
     cp $CURRENT_DIR/$1 ./$1
     php ./$1
+    status=$?
     rm ./$1
+    exit $status
 fi
