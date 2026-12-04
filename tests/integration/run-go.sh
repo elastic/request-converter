@@ -24,6 +24,8 @@ fi
 if [[ "$1" != "" ]]; then
     cp "$1" "$GO_DIR/main.go"
     pushd $GO_DIR
-    go run main.go
+    # go run caches every executable it builds (Go 1.24+), which fills the runner's disk over the whole suite.
+    go build -o main main.go
+    ./main
     popd
 fi
