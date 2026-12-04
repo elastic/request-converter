@@ -459,6 +459,10 @@ const skip: Record<string, SkippedTest> = {
     reason: "example includes quotes in query argument",
     formats: ["curl"],
   },
+  EncryptionResetRequestExample1: {
+    reason: "client does not have this endpoint yet",
+    formats: ["php"],
+  },
 };
 
 export function shouldBeSkipped(
