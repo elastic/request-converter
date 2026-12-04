@@ -15,6 +15,7 @@ import {
   apiToGoMethod,
   indent,
   enumMemberName,
+  enumPackageName,
   paramSetterName,
 } from "./naming";
 import { TypeResolver } from "./schema";
@@ -154,8 +155,12 @@ func main() {
       parts.push(`${varName}, err := ${caller}(${requiredPathParams}).`);
 
       this.renderPathParams(req, parts);
-      this.renderQueryParams(req, parts, ctx);
+      // A query param that is also a body field is set on the request body by
+      // go-es, so it goes after Request(...), which would replace it.
+      const bodyFieldParams: string[] = [];
+      this.renderQueryParams(req, parts, ctx, bodyFieldParams);
       this.renderBody(req, parts, ctx, renderer, imports);
+      parts.push(...bodyFieldParams);
 
       // go-es only generates Do when the response has a body; otherwise use Perform.
       const terminal = ctx.resolver.responseHasNoBody(
@@ -327,9 +332,18 @@ func main() {
     req: ParsedRequest,
     parts: string[],
     ctx: RenderContext,
+    bodyFieldParts: string[],
   ): void {
     if (!req.query) return;
     for (const [name, value] of Object.entries(req.query)) {
+      const isBodyField =
+        req.request !== undefined &&
+        ctx.resolver.requestBodyHasProperty(
+          req.request.name.name,
+          req.request.name.namespace,
+          name,
+        );
+      const out = isBodyField ? bodyFieldParts : parts;
       let specParam = req.request?.query?.find((q) => q.name === name);
       if (!specParam && req.request?.attachedBehaviors) {
         const behaviorProps = ctx.resolver.getBehaviorProperties(
@@ -343,7 +357,7 @@ func main() {
         if (typeInfo.kind === "instance_of") {
           const inst = typeInfo as InstanceOf;
           if (ctx.resolver.isBooleanType(inst.type)) {
-            parts.push(`${indent(1)}${methodName}(${value === "true"}).`);
+            out.push(`${indent(1)}${methodName}(${value === "true"}).`);
             continue;
           }
           // go-es gives a numeric query param a typed setter when it is also a
@@ -354,15 +368,8 @@ func main() {
           if (ctx.resolver.isNumericType(inst.type)) {
             const isInteger =
               inst.type.namespace === "_types" && inst.type.name === "integer";
-            const isBodyField =
-              req.request !== undefined &&
-              ctx.resolver.requestBodyHasProperty(
-                req.request.name.name,
-                req.request.name.namespace,
-                name,
-              );
             if (isInteger || isBodyField) {
-              parts.push(`${indent(1)}${methodName}(${Number(value)}).`);
+              out.push(`${indent(1)}${methodName}(${Number(value)}).`);
               continue;
             }
           }
@@ -373,7 +380,7 @@ func main() {
           ? ctx.resolver.resolveEnum(enumName)
           : undefined;
         if (resolvedEnum) {
-          const enumPkg = resolvedEnum.typeName.name.toLowerCase();
+          const enumPkg = enumPackageName(resolvedEnum.typeName);
           const members = value.split(",").map((v) => {
             const m = resolvedEnum.enum.members.find(
               (mm) =>
@@ -385,12 +392,12 @@ func main() {
           });
           if (members.every((m) => m !== undefined)) {
             ctx.imports.addEnumPackage(resolvedEnum.typeName);
-            parts.push(`${indent(1)}${methodName}(${members.join(", ")}).`);
+            out.push(`${indent(1)}${methodName}(${members.join(", ")}).`);
             continue;
           }
         }
       }
-      parts.push(`${indent(1)}${methodName}("${this.escapeGoString(value)}").`);
+      out.push(`${indent(1)}${methodName}("${this.escapeGoString(value)}").`);
     }
   }
 
@@ -449,6 +456,16 @@ func main() {
       return;
     }
 
+    // Bodies without typed properties (e.g. a dictionary body) are sent as-is.
+    const renderRaw = () => {
+      imports.add("strings");
+      parts.push(
+        `${indent(1)}Raw(strings.NewReader("${goEscape(
+          JSON.stringify(body),
+        )}")).`,
+      );
+    };
+
     let properties: Property[];
     if (bodyDef.kind === "properties") {
       properties = bodyDef.properties;
@@ -462,6 +479,7 @@ func main() {
         inst.type.namespace,
       );
     } else {
+      renderRaw();
       return;
     }
 
@@ -474,12 +492,7 @@ func main() {
     }
 
     if (properties.length === 0) {
-      imports.add("strings");
-      parts.push(
-        `${indent(1)}Raw(strings.NewReader("${goEscape(
-          JSON.stringify(body),
-        )}")).`,
-      );
+      renderRaw();
       return;
     }
 
