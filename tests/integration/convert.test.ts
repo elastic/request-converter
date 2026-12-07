@@ -7,6 +7,7 @@ import { convertRequests } from "../../src/convert";
 import { parseRequest, ParsedRequest } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
+import { normalize } from "./normalize";
 import { Model } from "../../src/metamodel";
 
 const execAsync = util.promisify(childProcess.exec);
@@ -185,11 +186,13 @@ describe("convert", () => {
             result: parsedRequest?.query ?? {},
             source,
           });
+          // Bodies are compared in a canonical form, so equivalent forms that a
+          // client may send (a shorthand expanded, a number as a string) match.
           expect(
-            { result: capturedRequest.body, source },
+            { result: normalize(capturedRequest.body), source },
             failureMessage,
           ).toEqual({
-            result: parsedRequest?.body ?? {},
+            result: normalize(parsedRequest?.body ?? {}),
             source,
           });
         },
