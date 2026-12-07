@@ -14,7 +14,22 @@ const MATCH_QUERIES = new Set([
 // Queries whose `{"field": {"value": x}}` form has the shorthand `{"field": x}`.
 const TERM_QUERIES = new Set(["term", "prefix", "wildcard", "regexp", "fuzzy"]);
 // Fields that take one value or an array of values.
-const ONE_OR_MANY = new Set(["routing", "input", "role_descriptors"]);
+const ONE_OR_MANY = new Set([
+  "routing",
+  "input",
+  "role_descriptors",
+  "scroll_id",
+  "index",
+  "indices",
+  "text",
+  "detectors",
+  "synonyms_set",
+]);
+// `_source` filter keys and their aliases.
+const SOURCE_ALIASES: Record<string, string> = {
+  include: "includes",
+  exclude: "excludes",
+};
 
 // `calendar_interval` units and their single-unit aliases.
 const CALENDAR_UNITS: Record<string, string> = {
@@ -79,7 +94,9 @@ export function normalize(value: JSON, parentKey = ""): JSON {
   if (typeof value === "string") return scalar(value);
   if (Array.isArray(value)) {
     const items = value.map((v) => normalize(v, parentKey));
-    return ONE_OR_MANY.has(parentKey) && items.length === 1 ? items[0] : items;
+    // A role mapping `field` rule takes one value or an array for each field.
+    const oneOrMany = ONE_OR_MANY.has(parentKey) || parentKey === "field";
+    return oneOrMany && items.length === 1 ? items[0] : items;
   }
   if (!isObject(value)) return value;
 
@@ -103,9 +120,16 @@ export function normalize(value: JSON, parentKey = ""): JSON {
       v = CALENDAR_UNITS[v] ?? v;
     }
     // `aggs` is an alias of `aggregations`.
-    const name =
+    let name =
       key === "aggs" && !("aggregations" in obj) ? "aggregations" : key;
-    out[name] = normalize(v, name);
+    if (
+      parentKey === "_source" &&
+      SOURCE_ALIASES[key] &&
+      !(SOURCE_ALIASES[key] in obj)
+    ) {
+      name = SOURCE_ALIASES[key];
+    }
+    out[name] = normalize(v, parentKey === "field" ? "field" : name);
   }
   return out;
 }

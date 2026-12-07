@@ -35,6 +35,29 @@ describe("normalize", () => {
   it("accepts one value or an array only where the field takes either", () => {
     expect(normalize({ input: ["a"] })).toEqual(normalize({ input: "a" }));
     expect(normalize({ docs: ["a"] })).not.toEqual(normalize({ docs: "a" }));
+    expect(normalize({ source: { index: ["a"] } })).toEqual(
+      normalize({ source: { index: "a" } }),
+    );
+    expect(normalize({ index: ["a", "b"] })).not.toEqual(
+      normalize({ index: "a" }),
+    );
+  });
+
+  it("accepts one value or an array in role mapping field rules", () => {
+    expect(
+      normalize({ rules: { any: [{ field: { "realm.name": ["ldap1"] } }] } }),
+    ).toEqual(
+      normalize({ rules: { any: [{ field: { "realm.name": "ldap1" } }] } }),
+    );
+  });
+
+  it("treats _source include and exclude as their plural aliases", () => {
+    expect(normalize({ _source: { include: ["a"], exclude: ["b"] } })).toEqual(
+      normalize({ _source: { includes: ["a"], excludes: ["b"] } }),
+    );
+    expect(normalize({ terms: { include: ["a"] } })).not.toEqual(
+      normalize({ terms: { includes: ["a"] } }),
+    );
   });
 
   it("adds the default object type to mapped fields with properties", () => {
