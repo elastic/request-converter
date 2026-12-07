@@ -4,7 +4,7 @@ import childProcess from "child_process";
 import path from "path";
 import util from "util";
 import { convertRequests } from "../../src/convert";
-import { parseRequest, ParsedRequest } from "../../src/parse";
+import { parseRequest, ParsedRequest, JSONValue } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
 import { normalize } from "./normalize";
@@ -41,6 +41,34 @@ afterAll(async () => {
   // stop the testing web server
   await stopServer();
 });
+
+const isPlainObject = (v: JSONValue): v is { [key: string]: JSONValue } =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+// The path and query arguments of a request, without unset path params.
+function argsOf(
+  params: Record<string, string | undefined> = {},
+  query: Record<string, string> = {},
+): Record<string, string> {
+  const args: Record<string, string> = {};
+  for (const [k, v] of Object.entries(params)) if (v !== undefined) args[k] = v;
+  return { ...args, ...query };
+}
+
+// The endpoint a captured request was routed to, and its arguments. Falls back
+// to the raw path when the method and path match no endpoint.
+async function routeOf(
+  method: string,
+  path: string,
+  query: Record<string, string>,
+): Promise<{ api?: string; args: Record<string, string> } | string> {
+  try {
+    const parsed = await parseRequest(`${method} ${path}`);
+    return { api: parsed.api, args: argsOf(parsed.params, query) };
+  } catch {
+    return path;
+  }
+}
 
 describe("convert", () => {
   const examples: Example[] = [];
@@ -86,7 +114,7 @@ describe("convert", () => {
         ): Promise<void> => {
           const code = await convertRequests(source, format, {
             complete: true,
-            elasticsearchUrl: "http://localhost:9876",
+            elasticsearchUrl: "http://127.0.0.1:9876",
           });
 
           const ext = TEST_FORMATS[format];
@@ -107,7 +135,7 @@ describe("convert", () => {
             source,
           );
 
-          const res = await fetch("http://localhost:9876/__getLastRequest");
+          const res = await fetch("http://127.0.0.1:9876/__getLastRequest");
           const capturedRequest = await res.json();
 
           // The test server answers every request with {}, which the Go typed
@@ -172,18 +200,50 @@ describe("convert", () => {
             }
           }
 
-          expect(
-            { result: capturedRequest.path, source },
-            failureMessage,
-          ).toEqual({
-            result: parsedRequest?.path,
-            source,
-          });
-          expect(
-            { result: capturedRequest.query, source },
-            failureMessage,
-          ).toEqual({
-            result: parsedRequest?.query ?? {},
+          // The Go typed client always asks for typed_keys, which only changes
+          // how aggregation names come back in the response.
+          if (
+            format === "go" &&
+            capturedRequest.query.typed_keys === "true" &&
+            parsedRequest?.query?.typed_keys === undefined
+          ) {
+            delete capturedRequest.query.typed_keys;
+          }
+
+          // A client may use another URL of the same endpoint, with an argument
+          // in the path instead of the query (/_cat/fielddata/body instead of
+          // /_cat/fielddata?fields=body). Compare the endpoint and all of its
+          // path and query arguments, rather than the exact path.
+          const captured = await routeOf(
+            capturedRequest.method,
+            capturedRequest.path,
+            capturedRequest.query,
+          );
+          // A client may also move a body field to the URL (render_search_template
+          // sends its `id` in the path): accept it when the value is the same and
+          // the field is no longer in the body.
+          const expectedArgs = argsOf(
+            parsedRequest?.params,
+            parsedRequest?.query,
+          );
+          const expectedBody: JSONValue = structuredClone(
+            parsedRequest?.body ?? {},
+          );
+          if (typeof captured === "object" && isPlainObject(expectedBody)) {
+            for (const [k, v] of Object.entries(captured.args)) {
+              if (
+                expectedArgs[k] === undefined &&
+                expectedBody[k] !== undefined &&
+                String(expectedBody[k]) === v &&
+                capturedRequest.body?.[k] === undefined
+              ) {
+                expectedArgs[k] = v;
+                delete expectedBody[k];
+              }
+            }
+          }
+          expect({ result: captured, source }, failureMessage).toEqual({
+            result: { api: parsedRequest?.api, args: expectedArgs },
             source,
           });
           // Bodies are compared in a canonical form, so equivalent forms that a
@@ -192,7 +252,7 @@ describe("convert", () => {
             { result: normalize(capturedRequest.body), source },
             failureMessage,
           ).toEqual({
-            result: normalize(parsedRequest?.body ?? {}),
+            result: normalize(expectedBody),
             source,
           });
         },
