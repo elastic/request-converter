@@ -41,6 +41,13 @@ describe("normalize", () => {
     expect(normalize({ index: ["a", "b"] })).not.toEqual(
       normalize({ index: "a" }),
     );
+    // Elasticsearch splits an index string on commas, but not array items.
+    expect(normalize({ indices: "a,b" })).toEqual(
+      normalize({ indices: ["a", "b"] }),
+    );
+    expect(normalize({ indices: "a,b" })).not.toEqual(
+      normalize({ indices: ["a,b"] }),
+    );
   });
 
   it("accepts one value or an array in role mapping field rules", () => {

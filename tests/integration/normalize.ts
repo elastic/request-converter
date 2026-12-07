@@ -90,10 +90,20 @@ function expandIndexSettings(obj: { [key: string]: JSON }): {
   return out;
 }
 
+// Fields where Elasticsearch splits a comma-separated string into a list.
+const COMMA_LISTS = new Set(["index", "indices"]);
+
 export function normalize(value: JSON, parentKey = ""): JSON {
-  if (typeof value === "string") return scalar(value);
+  if (typeof value === "string") {
+    if (COMMA_LISTS.has(parentKey) && value.includes(",")) {
+      return value.split(",").map((v) => v.trim());
+    }
+    return scalar(value);
+  }
   if (Array.isArray(value)) {
-    const items = value.map((v) => normalize(v, parentKey));
+    const items = value.map((v) =>
+      typeof v === "string" ? scalar(v) : normalize(v, parentKey),
+    );
     // A role mapping `field` rule takes one value or an array for each field.
     const oneOrMany = ONE_OR_MANY.has(parentKey) || parentKey === "field";
     return oneOrMany && items.length === 1 ? items[0] : items;

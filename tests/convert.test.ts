@@ -789,6 +789,20 @@ PUT _logstash/pipeline/my-logstash-id
     );
   });
 
+  it("splits a comma-separated index string in a go body", async () => {
+    expect(
+      await convertRequests(
+        `PUT /_snapshot/my_repository/snapshot_2?wait_for_completion=true
+{"indices":"index_1,index_2"}`,
+        "go",
+        {},
+      ),
+    ).toContain(`Indices: []string{
+			"index_1",
+			"index_2",
+		},`);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(
