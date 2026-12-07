@@ -390,6 +390,31 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "example uses a number in a match query and from/to in a range query",
     formats: ["go"],
   },
+  CompletionRequestExample1: {
+    reason:
+      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
+    formats: ["go"],
+  },
+  RerankRequestExample1: {
+    reason:
+      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
+    formats: ["go"],
+  },
+  RerankRequestExample2: {
+    reason:
+      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
+    formats: ["go"],
+  },
+  RerankRequestExample3: {
+    reason:
+      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
+    formats: ["go"],
+  },
+  SparseEmbeddingRequestExample1: {
+    reason:
+      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
+    formats: ["go"],
+  },
 };
 
 export function shouldBeSkipped(

@@ -5,7 +5,12 @@ import path from "path";
 import util from "util";
 import { convertRequests } from "../../src/convert";
 import { parseRequest, ParsedRequest, JSONValue } from "../../src/parse";
-import { startServer, stopServer } from "./testserver";
+import {
+  startServer,
+  stopServer,
+  setNextResponse,
+  TestResponse,
+} from "./testserver";
 import { shouldBeSkipped } from "./skip";
 import { normalize } from "./normalize";
 import { Model } from "../../src/metamodel";
@@ -70,6 +75,38 @@ async function routeOf(
   }
 }
 
+// The endpoint's first response example from the spec, or, when it has none or
+// it isn't JSON, an empty body of the response's shape: `[]` for an array,
+// nothing when there is no body.
+function responseFor(model: Model, api?: string): TestResponse {
+  const json = (body: string) => ({ contentType: "application/json", body });
+  const endpoint = model.endpoints.find((e) => e.name === api);
+  const type = endpoint?.response
+    ? model.types.find(
+        (t) =>
+          t.name.name === endpoint.response?.name &&
+          t.name.namespace === endpoint.response?.namespace,
+      )
+    : undefined;
+  if (type?.kind !== "response") return json("{}");
+  // schema.json has response examples, which the metamodel doesn't declare.
+  const examples = (type as { examples?: Record<string, { value?: string }> })
+    .examples;
+  const example = Object.values(examples ?? {})[0]?.value;
+  if (example !== undefined) {
+    try {
+      return json(JSON.stringify(JSON.parse(example)));
+    } catch {
+      // Not JSON (e.g. placeholders in the example): use the empty body below.
+    }
+  }
+  if (type.body.kind === "no_body") return json("");
+  if (type.body.kind === "value" && type.body.value.kind === "array_of") {
+    return json("[]");
+  }
+  return json("{}");
+}
+
 describe("convert", () => {
   const examples: Example[] = [];
   const schema = JSON.parse(readFileSync("src/schema.json", "utf-8")) as Model;
@@ -122,6 +159,11 @@ describe("convert", () => {
 
           const failureMessage = `Failed code snippet:\n\n${source}\n\n${code}\n\n`;
 
+          const parsedRequest: ParsedRequest | undefined = await parseRequest(
+            source,
+          );
+          setNextResponse(responseFor(schema, parsedRequest?.api));
+
           let runError: unknown;
           try {
             await execAsync(
@@ -131,24 +173,12 @@ describe("convert", () => {
             runError = err;
           }
           await rm(`.tmp.request.${ext}`);
-          const parsedRequest: ParsedRequest | undefined = await parseRequest(
-            source,
-          );
+          setNextResponse(undefined);
 
           const res = await fetch("http://127.0.0.1:9876/__getLastRequest");
           const capturedRequest = await res.json();
 
-          // The test server answers every request with {}, which the Go typed
-          // client can't decode into some responses (e.g. the cat APIs, which
-          // return arrays). That error comes after the request was sent, and
-          // only the request is under test, so it is the one error allowed.
-          const isGoDecodeError =
-            format === "go" &&
-            capturedRequest !== "undefined" &&
-            /Error: json: cannot unmarshal .* into Go value of type \w+\.Response/.test(
-              String((runError as { stderr?: string } | undefined)?.stderr),
-            );
-          if (runError !== undefined && !isGoDecodeError) {
+          if (runError !== undefined) {
             // force an assertion to have a reference to the failing test
             expect({ error: runError, source }, failureMessage).toEqual({
               error: undefined,
