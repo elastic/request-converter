@@ -18,7 +18,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   indicesPutAliasRequestExample1: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby", "go"],
+    formats: ["ruby"],
   },
   indicesPutAliasRequestExample2: {
     reason: "client uses a different URL alternative",
@@ -26,7 +26,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   indicesPutAliasRequestExample3: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby", "javascript"],
+    formats: ["ruby"],
   },
   IndicesDeleteAliasExample1: {
     reason: "client uses a different URL alternative",
@@ -73,36 +73,13 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       formats: ["go"],
     },
   ],
-  StreamInferenceRequestExample1: [
-    {
-      reason: "client does not implement streaming endpoints",
-      formats: ["python"],
-    },
-    { reason: "Go client sends a single value as an array", formats: ["go"] },
-  ],
-  MlGetBucketsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetModelSnapshotsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetOverallBucketsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetRecordsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
+  StreamInferenceRequestExample1: {
+    reason: "client does not implement streaming endpoints",
+    formats: ["python"],
   },
   SamlServiceProviderMetadataRequestExample1: {
     reason: "client implements this endpoints as PUT, but example uses POST",
     formats: ["php", "ruby"],
-  },
-  SecurityInvalidateApiKeyRequestExample5: {
-    reason: "example passes boolean in string format",
-    formats: ["python", "go"],
   },
   SnapshotRestoreRequestExample2: {
     reason: "example passes invalid `indices` field in the body",
@@ -145,37 +122,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  ClusterPutComponentTemplateRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  CountRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  DeleteByQueryRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  DeleteByQueryRequestExample3: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   EnrichPutPolicyExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  IndicesPutIndexTemplateRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  IndicesPutIndexTemplateRequestExample2: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
@@ -190,17 +137,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  MlPostCalendarEventsExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   MlPreviewDataFrameAnalyticsExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  MlUpdateDatafeedExample1: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
@@ -304,11 +241,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "typed client adds typed_keys parameter",
     formats: ["go"],
   },
-  SearchMvtRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   SearchRequestExample1: {
     reason: "typed client adds typed_keys parameter",
     formats: ["go"],
@@ -365,11 +297,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  SecurityQueryUserRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   SnapshotCreateRequestExample1: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -381,21 +308,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     formats: ["go"],
   },
   SynonymsPutRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  TextEmbeddingRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  UpdateByQueryRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  UpdateByQueryRequestExample3: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
@@ -435,26 +347,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  indicesCreateRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesCreateRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesCreateRequestExample3: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesPutTemplateRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   CancelReindexRequestExample1: {
     reason: "PHP does not currently include reindex endpoints",
     formats: ["php"],
@@ -487,100 +379,20 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client does not have this endpoint yet",
     formats: ["php"],
   },
-  ExplainRequestExample1: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  UpdateRequestExample4: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  UpdateRequestExample5: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  UpdateRequestExample6: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  UpdateByQueryRequestExample1: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  GraphExploreRequestExample1: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  indicesCreateRequestExample6: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  SecurityQueryUserRequestExample2: {
-    reason: "Go client sends the full form of a shorthand value",
-    formats: ["go"],
-  },
-  MultiGetRequestExample4: {
-    reason: "Go client sends a single value as an array",
-    formats: ["go"],
-  },
-  CompletionRequestExample1: {
-    reason: "Go client sends a single value as an array",
-    formats: ["go"],
-  },
-  SparseEmbeddingRequestExample1: {
-    reason: "Go client sends a single value as an array",
-    formats: ["go"],
-  },
-  SecurityGrantApiKeyRequestExample1: {
-    reason: "Go client sends a single value as an array",
-    formats: ["go"],
-  },
-  CreateFollowIndexRequestExample1: {
-    reason: "Go client expands dotted setting names into nested objects",
-    formats: ["go"],
-  },
-  IndicesPutDataStreamSettingsRequestExample1: {
-    reason: "Go client expands dotted setting names into nested objects",
-    formats: ["go"],
-  },
-  indicesSimulateTemplateRequestExample1: {
-    reason: "Go client expands dotted setting names into nested objects",
-    formats: ["go"],
-  },
-  ClusterPutComponentTemplateRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
-  indicesPutTemplateRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
-  indicesRolloverRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
-  LogstashPutPipelineRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
-  SimulateIngestRequestExample4: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
   MlEvaluateDataFrameRequestExample1: {
-    reason: "Go client omits empty objects",
+    reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
   MlEvaluateDataFrameRequestExample5: {
-    reason: "Go client omits empty objects",
+    reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
   SecurityBulkUpdateApiKeysRequestExample2: {
-    reason: "Go client omits empty objects",
+    reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
   UpdateApiKeyRequestExample2: {
-    reason: "Go client omits empty objects",
+    reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
   ReindexRequestExample8: {
@@ -639,10 +451,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   CatPluginsRequestExample1: {
     reason: "go-elasticsearch sends the h parameter as expand_wildcards",
-    formats: ["go"],
-  },
-  indicesPutMappingRequestExample1: {
-    reason: 'Go client adds the default "type": "object" to object fields',
     formats: ["go"],
   },
   QueryApiKeysRequestExample2: {
