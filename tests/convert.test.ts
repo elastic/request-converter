@@ -122,8 +122,6 @@ describe("convert", () => {
 
 res1, err := es.Search().
 	Index("my-index").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Term: map[string]types.TermQuery{
@@ -131,6 +129,8 @@ res1, err := es.Search().
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -171,8 +171,6 @@ func main() {
 
 	res1, err := es.Search().
 		Index("my-index").
-		From(40).
-		Size(20).
 		Request(&search.Request{
 			Query: &types.Query{
 				Term: map[string]types.TermQuery{
@@ -180,6 +178,8 @@ func main() {
 				},
 			},
 		}).
+		From(40).
+		Size(20).
 		Do(context.Background())
 	if err != nil {
 		log.Fatalf("Error: %s", err)
@@ -588,14 +588,14 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001,my-index-000002").
-	From(40).
-	Size(20).
 	DefaultOperator(operator.And).
 	Request(&search.Request{
 		Query: &types.Query{
 			MatchAll: &types.MatchAllQuery{},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -612,8 +612,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Range: map[string]types.RangeQuery{
@@ -631,6 +629,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -1014,8 +1014,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Aggregations: map[string]types.Aggregations{
 			"my-first-agg-name": types.Aggregations{
@@ -1030,6 +1028,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -1046,8 +1046,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Knn: []types.KnnSearch{types.KnnSearch{
 			Field: "image-vector",
@@ -1080,6 +1078,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		}},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -1096,8 +1096,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Nested: &types.NestedQuery{
@@ -1133,6 +1131,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -1149,8 +1149,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Bool: &types.BoolQuery{
@@ -1169,6 +1167,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );

@@ -18,6 +18,15 @@ if [ ! -d "$GO_DIR" ]; then
     go get github.com/elastic/go-elasticsearch/v9@$BRANCH ||
         (echo "Branch $BRANCH not found. Using main branch." &&
             go get github.com/elastic/go-elasticsearch/v9@main)
+    # Compile the typed client once, so the first test doesn't spend its timeout on it.
+    cat >main.go <<'EOF'
+package main
+
+import "github.com/elastic/go-elasticsearch/v9"
+
+func main() { _, _ = elasticsearch.NewTypedClient(elasticsearch.Config{}) }
+EOF
+    go build -o main main.go
     popd
 fi
 
