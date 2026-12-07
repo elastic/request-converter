@@ -17,6 +17,7 @@ import {
   enumMemberName,
   enumPackageName,
   paramSetterName,
+  toPascalCase,
 } from "./naming";
 import { TypeResolver } from "./schema";
 import { ImportTracker } from "./imports";
@@ -154,12 +155,23 @@ func main() {
       const requiredPathParams = this.getRequiredPathArgs(req, ctx);
       parts.push(`${varName}, err := ${caller}(${requiredPathParams}).`);
 
-      this.renderPathParams(req, parts);
+      this.renderPathParams(req, parts, ctx);
       // A query param that is also a body field is set on the request body by
       // go-es, so it goes after Request(...), which would replace it.
       const bodyFieldParams: string[] = [];
-      this.renderQueryParams(req, parts, ctx, bodyFieldParams);
-      this.renderBody(req, parts, ctx, renderer, imports);
+      const bodyFieldValues: Record<string, string> = {};
+      this.renderQueryParams(req, parts, ctx, bodyFieldParams, bodyFieldValues);
+      const bodyReq =
+        Object.keys(bodyFieldValues).length === 0
+          ? req
+          : {
+              ...req,
+              body: {
+                ...(req.body && typeof req.body === "object" ? req.body : {}),
+                ...bodyFieldValues,
+              },
+            };
+      this.renderBody(bodyReq, parts, ctx, renderer, imports);
       parts.push(...bodyFieldParams);
 
       // go-es only generates Do when the response has a body; otherwise use Perform.
@@ -299,14 +311,31 @@ func main() {
     return args.join(", ");
   }
 
-  private renderPathParams(req: ParsedRequest, parts: string[]): void {
+  private renderPathParams(
+    req: ParsedRequest,
+    parts: string[],
+    ctx: RenderContext,
+  ): void {
     if (!req.request?.path) return;
-    const required = new Set(
-      req.request.path.filter((p) => p.required).map((p) => p.name),
-    );
+    const request = req.request;
     for (const [name, value] of Object.entries(req.params)) {
-      if (value === undefined || required.has(name)) continue;
-      const methodName = paramSetterName(name);
+      const prop = request.path.find((p) => p.name === name);
+      if (value === undefined || prop?.required) continue;
+      let methodName = paramSetterName(name);
+      // go-es renames an optional path param whose setter would clash with a
+      // body field's after its type: put_settings' `index` is `Indices(...)`.
+      // shortcut: go-es only keeps the renamed param for put_settings and drops
+      // it elsewhere, no other example has such a clash
+      if (
+        prop?.type.kind === "instance_of" &&
+        ctx.resolver.requestBodyHasProperty(
+          request.name.name,
+          request.name.namespace,
+          name,
+        )
+      ) {
+        methodName = toPascalCase((prop.type as InstanceOf).type.name);
+      }
       parts.push(`${indent(1)}${methodName}("${this.escapeGoString(value)}").`);
     }
   }
@@ -333,16 +362,28 @@ func main() {
     parts: string[],
     ctx: RenderContext,
     bodyFieldParts: string[],
+    bodyFieldValues: Record<string, string>,
   ): void {
     if (!req.query) return;
     for (const [name, value] of Object.entries(req.query)) {
-      const isBodyField =
-        req.request !== undefined &&
-        ctx.resolver.requestBodyHasProperty(
-          req.request.name.name,
-          req.request.name.namespace,
-          name,
-        );
+      const bodyProp =
+        req.request !== undefined
+          ? ctx.resolver.requestBodyProperty(
+              req.request.name.name,
+              req.request.name.namespace,
+              name,
+            )
+          : undefined;
+      const isBodyField = bodyProp !== undefined;
+      // go-es only has the body field's setter, which takes a `...Variant` for a
+      // union alias like Duration: the value goes in the Request struct instead.
+      if (
+        bodyProp?.type.kind === "instance_of" &&
+        ctx.resolver.isUnionAlias((bodyProp.type as InstanceOf).type)
+      ) {
+        bodyFieldValues[name] = value;
+        continue;
+      }
       const out = isBodyField ? bodyFieldParts : parts;
       let specParam = req.request?.query?.find((q) => q.name === name);
       if (!specParam && req.request?.attachedBehaviors) {

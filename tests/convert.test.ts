@@ -803,6 +803,39 @@ PUT _logstash/pipeline/my-logstash-id
 		},`);
   });
 
+  it("uses go-es' renamed setter for a path param that clashes with a body field", async () => {
+    const code = await convertRequests(
+      `PUT /my-index-000001/_settings
+{"index":{"number_of_replicas":2}}`,
+      "go",
+      {},
+    );
+    expect(code).toContain(`Indices("my-index-000001").`);
+    expect(code).not.toContain(`Index("my-index-000001")`);
+  });
+
+  it("puts a go query param with a Variant body setter in the request body", async () => {
+    const code = await convertRequests(
+      `DELETE _ml/_delete_expired_data?timeout=1h`,
+      "go",
+      {},
+    );
+    expect(code).toMatch(
+      /Request\(&deleteexpireddata\.Request\{\s+Timeout: some\.String\("1h"\),/,
+    );
+    expect(code).not.toContain(`Timeout("1h")`);
+  });
+
+  it("renders a number as a string in a go scalar union typed as string", async () => {
+    const code = await convertRequests(
+      `GET /_search
+{"query":{"match":{"response":{"query":404}}}}`,
+      "go",
+      {},
+    );
+    expect(code).toMatch(/Query:\s+"404"/);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(

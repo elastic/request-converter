@@ -636,7 +636,13 @@ export class GoValueRenderer {
     fromAlias = false,
   ): string {
     const classification = ctx.resolver.classifyUnion(typeInfo);
-    if (classification === "integer_string") {
+    // go-es types an inline union of scalars with a string member as `string`.
+    if (
+      classification === "integer_string" ||
+      (!fromAlias &&
+        typeof value !== "object" &&
+        ctx.resolver.isScalarStringUnion(typeInfo))
+    ) {
       const strValue = String(value);
       if (prop && !prop.required) {
         ctx.imports.addSome();
