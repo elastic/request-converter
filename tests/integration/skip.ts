@@ -3,10 +3,10 @@ type SkippedTest = {
   formats?: string[];
 };
 
-const skip: Record<string, SkippedTest> = {
+const skip: Record<string, SkippedTest | SkippedTest[]> = {
   MultiTermVectorsRequestExample2: {
     reason: "client sends query properties in the body",
-    formats: ["python", "javascript"],
+    formats: ["python", "javascript", "go"],
   },
   RenderSearchTemplateRequestExample1: {
     reason: "client uses a different URL alternative",
@@ -14,7 +14,7 @@ const skip: Record<string, SkippedTest> = {
   },
   CatFielddataRequestExample1: {
     reason: "client uses a different URL alternative",
-    formats: ["python", "javascript", "php", "ruby"],
+    formats: ["python", "javascript", "php", "ruby", "go"],
   },
   indicesPutAliasRequestExample1: {
     reason: "client uses a different URL alternative",
@@ -40,22 +40,46 @@ const skip: Record<string, SkippedTest> = {
     reason: "client does not have this endpoint yet",
     formats: ["python"],
   },
-  PostChatCompletionRequestExample3: {
-    reason: "client does not have this endpoint yet",
-    formats: ["python"],
-  },
-  PostChatCompletionRequestExample4: {
-    reason: "client does not have this endpoint yet",
-    formats: ["python"],
-  },
-  PostChatCompletionRequestExample5: {
-    reason: "client does not have this endpoint yet",
-    formats: ["python"],
-  },
-  StreamInferenceRequestExample1: {
-    reason: "client does not implement streaming endpoints",
-    formats: ["python"],
-  },
+  PostChatCompletionRequestExample3: [
+    {
+      reason: "client does not have this endpoint yet",
+      formats: ["python"],
+    },
+    {
+      reason:
+        "Go client sends empty file and image_url objects in each content item",
+      formats: ["go"],
+    },
+  ],
+  PostChatCompletionRequestExample4: [
+    {
+      reason: "client does not have this endpoint yet",
+      formats: ["python"],
+    },
+    {
+      reason:
+        "Go client sends empty file and image_url objects in each content item",
+      formats: ["go"],
+    },
+  ],
+  PostChatCompletionRequestExample5: [
+    {
+      reason: "client does not have this endpoint yet",
+      formats: ["python"],
+    },
+    {
+      reason:
+        "Go client sends empty file and image_url objects in each content item",
+      formats: ["go"],
+    },
+  ],
+  StreamInferenceRequestExample1: [
+    {
+      reason: "client does not implement streaming endpoints",
+      formats: ["python"],
+    },
+    { reason: "Go client sends a single value as an array", formats: ["go"] },
+  ],
   MlGetBucketsExample1: {
     reason: "client converts string to a number",
     formats: ["javascript"],
@@ -78,11 +102,11 @@ const skip: Record<string, SkippedTest> = {
   },
   SecurityInvalidateApiKeyRequestExample5: {
     reason: "example passes boolean in string format",
-    formats: ["python"],
+    formats: ["python", "go"],
   },
   SnapshotRestoreRequestExample2: {
     reason: "example passes invalid `indices` field in the body",
-    formats: ["python"],
+    formats: ["python", "go"],
   },
   IndicesDeleteSampleConfigurationRequest1: {
     reason: "removed endpoint",
@@ -463,15 +487,185 @@ const skip: Record<string, SkippedTest> = {
     reason: "client does not have this endpoint yet",
     formats: ["php"],
   },
+  ExplainRequestExample1: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  UpdateRequestExample4: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  UpdateRequestExample5: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  UpdateRequestExample6: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  UpdateByQueryRequestExample1: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  GraphExploreRequestExample1: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  indicesCreateRequestExample6: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  SecurityQueryUserRequestExample2: {
+    reason: "Go client sends the full form of a shorthand value",
+    formats: ["go"],
+  },
+  MultiGetRequestExample4: {
+    reason: "Go client sends a single value as an array",
+    formats: ["go"],
+  },
+  CompletionRequestExample1: {
+    reason: "Go client sends a single value as an array",
+    formats: ["go"],
+  },
+  SparseEmbeddingRequestExample1: {
+    reason: "Go client sends a single value as an array",
+    formats: ["go"],
+  },
+  SecurityGrantApiKeyRequestExample1: {
+    reason: "Go client sends a single value as an array",
+    formats: ["go"],
+  },
+  CreateFollowIndexRequestExample1: {
+    reason: "Go client expands dotted setting names into nested objects",
+    formats: ["go"],
+  },
+  IndicesPutDataStreamSettingsRequestExample1: {
+    reason: "Go client expands dotted setting names into nested objects",
+    formats: ["go"],
+  },
+  indicesSimulateTemplateRequestExample1: {
+    reason: "Go client expands dotted setting names into nested objects",
+    formats: ["go"],
+  },
+  ClusterPutComponentTemplateRequestExample1: {
+    reason: "Go client changes a value between number, boolean and string",
+    formats: ["go"],
+  },
+  indicesPutTemplateRequestExample1: {
+    reason: "Go client changes a value between number, boolean and string",
+    formats: ["go"],
+  },
+  indicesRolloverRequestExample1: {
+    reason: "Go client changes a value between number, boolean and string",
+    formats: ["go"],
+  },
+  LogstashPutPipelineRequestExample1: {
+    reason: "Go client changes a value between number, boolean and string",
+    formats: ["go"],
+  },
+  SimulateIngestRequestExample4: {
+    reason: "Go client changes a value between number, boolean and string",
+    formats: ["go"],
+  },
+  MlEvaluateDataFrameRequestExample1: {
+    reason: "Go client omits empty objects",
+    formats: ["go"],
+  },
+  MlEvaluateDataFrameRequestExample5: {
+    reason: "Go client omits empty objects",
+    formats: ["go"],
+  },
+  SecurityBulkUpdateApiKeysRequestExample2: {
+    reason: "Go client omits empty objects",
+    formats: ["go"],
+  },
+  UpdateApiKeyRequestExample2: {
+    reason: "Go client omits empty objects",
+    formats: ["go"],
+  },
+  ReindexRequestExample8: {
+    reason: "Go client type is missing a field the example uses",
+    formats: ["go"],
+  },
+  SearchApplicationPutRequestExample1: {
+    reason: "Go client type is missing a field the example uses",
+    formats: ["go"],
+  },
+  PutTransformRequestExample3: {
+    reason: "Go client type is missing a field the example uses",
+    formats: ["go"],
+  },
+  IndicesPutSettingsRequestExample1: {
+    reason: "Go client setter for this parameter takes the body field's type",
+    formats: ["go"],
+  },
+  indicesPutSettingsRequestExample2: {
+    reason: "Go client setter for this parameter takes the body field's type",
+    formats: ["go"],
+  },
+  indicesPutSettingsRequestExample3: {
+    reason: "Go client setter for this parameter takes the body field's type",
+    formats: ["go"],
+  },
+  MlDeleteExpiredDataExample1: {
+    reason: "Go client setter for this parameter takes the body field's type",
+    formats: ["go"],
+  },
+  MlPutDataFrameAnalyticsExample1: {
+    reason: "Go client sends numbers as strings and omits empty arrays",
+    formats: ["go"],
+  },
+  PutScriptRequestExample1: {
+    reason:
+      "example uses template placeholders where the Go client types need numbers",
+    formats: ["go"],
+  },
+  ReindexRequestExample11: {
+    reason:
+      "example uses a function_score shorthand the Go client types do not support",
+    formats: ["go"],
+  },
+  CatJobsRequestExample1: {
+    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+    formats: ["go"],
+  },
+  CatNodesRequestExample2: {
+    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+    formats: ["go"],
+  },
+  CatPendingTasksRequestExample1: {
+    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+    formats: ["go"],
+  },
+  CatPluginsRequestExample1: {
+    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+    formats: ["go"],
+  },
+  indicesPutMappingRequestExample1: {
+    reason: 'Go client adds the default "type": "object" to object fields',
+    formats: ["go"],
+  },
+  QueryApiKeysRequestExample2: {
+    reason: "Go client always sends typed_keys",
+    formats: ["go"],
+  },
+  WatcherExecuteRequestExample3: {
+    reason: "Go client types need an enum for the compare condition operator",
+    formats: ["go"],
+  },
+  WatcherPutWatchRequestExample1: {
+    reason:
+      "example uses a number in a match query and from/to in a range query",
+    formats: ["go"],
+  },
 };
 
 export function shouldBeSkipped(
   digest: string,
   format: string,
 ): string | false {
-  const s = skip[digest] ?? skip[digest.split("[", 1)[0]];
-  if (s && (s.formats ?? [format]).includes(format)) {
-    return s.reason;
-  }
-  return false;
+  const entry = skip[digest] ?? skip[digest.split("[", 1)[0]];
+  const entries = entry === undefined ? [] : [entry].flat();
+  const s = entries.find((e) => (e.formats ?? [format]).includes(format));
+  return s ? s.reason : false;
 }
