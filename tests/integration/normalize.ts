@@ -122,6 +122,8 @@ export function normalize(value: JSON, parentKey = ""): JSON {
       const keys = Object.keys(v);
       if (keys.length === 1 && keys[0] === "source") v = v.source;
     }
+    // A `_source` list is the same filter as `{"includes": [...]}`.
+    if (key === "_source" && Array.isArray(v)) v = { includes: v };
     // A mapped field with sub-properties is an object field by default.
     if (parentKey === "properties" && isObject(v) && "properties" in v) {
       v = { type: "object", ...v };

@@ -9,6 +9,12 @@ import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
 import { normalize } from "./normalize";
 import { buildGoBatch, GO_BATCH_BINARY } from "./go-batch";
+import {
+  compileJavaBatch,
+  convertJavaBatch,
+  JavaConversion,
+  JavaRunner,
+} from "./java-batch";
 import { Model } from "../../src/metamodel";
 
 const execAsync = util.promisify(childProcess.exec);
@@ -20,6 +26,7 @@ const TEST_FORMATS: Record<string, string> = {
   curl: "sh",
   ruby: "rb",
   go: "go",
+  java: "java",
 };
 
 interface SchemaExample {
@@ -30,6 +37,7 @@ interface SchemaExample {
 interface Example {
   key: string;
   source: string;
+  api: string;
 }
 
 beforeAll(async () => {
@@ -90,8 +98,16 @@ describe("convert", () => {
         examples.push({
           key: example,
           source: code,
+          api: type.name.namespace,
         });
       }
+    }
+  }
+  // A few example names are used by two endpoints: name those after their
+  // endpoint too, so a skip can target one of them.
+  for (const example of examples) {
+    if (examples.filter((e) => e.key === example.key).length > 1) {
+      example.key = `${example.key}[${example.api}]`;
     }
   }
 
@@ -99,6 +115,23 @@ describe("convert", () => {
   // linking a program per example takes most of the Go run.
   let goBatch = new Set<string>();
   const goId = (i: number) => `example${i}`;
+  // Java examples converted in one JVM, compiled with one javac and run by a
+  // single JVM, since starting one per example is too slow.
+  let javaCode = new Map<string, JavaConversion>();
+  let javaBatch = new Set<string>();
+  let javaRunner: JavaRunner | undefined;
+  beforeAll(async () => {
+    if (process.env.ONLY_FORMAT != "java") return;
+    javaCode = await convertJavaBatch(
+      new Map(examples.map(({ source }, i) => [goId(i), source])),
+      "http://127.0.0.1:9876",
+    );
+    const programs = new Map<string, string>();
+    for (const [id, { code }] of javaCode) if (code) programs.set(id, code);
+    javaBatch = await compileJavaBatch(programs);
+    javaRunner = new JavaRunner();
+  }, 30 * 60 * 1000);
+  afterAll(() => javaRunner?.stop());
   beforeAll(async () => {
     if (process.env.ONLY_FORMAT && process.env.ONLY_FORMAT != "go") return;
     const scripts = new Map<string, string>();
@@ -134,10 +167,17 @@ describe("convert", () => {
           skipReason: string,
           source: string,
         ): Promise<void> => {
-          const code = await convertRequests(source, format, {
-            complete: true,
-            elasticsearchUrl: "http://127.0.0.1:9876",
-          });
+          let code: string;
+          if (format == "java") {
+            const java = javaCode.get(goId(i));
+            if (!java?.code) throw new Error(java?.error ?? "not converted");
+            code = java.code;
+          } else {
+            code = (await convertRequests(source, format, {
+              complete: true,
+              elasticsearchUrl: "http://127.0.0.1:9876",
+            })) as string;
+          }
 
           const ext = TEST_FORMATS[format];
           await writeFile(`.tmp.request.${ext}`, code as string);
@@ -146,14 +186,18 @@ describe("convert", () => {
 
           let runError: unknown;
           try {
-            await execAsync(
-              format == "go" && goBatch.has(goId(i))
-                ? `${GO_BATCH_BINARY} ${goId(i)}`
-                : path.join(
-                    __dirname,
-                    `./run-${format}.sh .tmp.request.${ext}`,
-                  ),
-            );
+            if (format == "java" && javaRunner && javaBatch.has(goId(i))) {
+              await javaRunner.run(goId(i));
+            } else {
+              await execAsync(
+                format == "go" && goBatch.has(goId(i))
+                  ? `${GO_BATCH_BINARY} ${goId(i)}`
+                  : path.join(
+                      __dirname,
+                      `./run-${format}.sh .tmp.request.${ext}`,
+                    ),
+              );
+            }
           } catch (err) {
             runError = err;
           }
@@ -165,17 +209,20 @@ describe("convert", () => {
           const res = await fetch("http://127.0.0.1:9876/__getLastRequest");
           const capturedRequest = await res.json();
 
-          // The test server answers every request with {}, which the Go typed
-          // client can't decode into some responses (e.g. the cat APIs, which
-          // return arrays). That error comes after the request was sent, and
-          // only the request is under test, so it is the one error allowed.
-          const isGoDecodeError =
-            format === "go" &&
+          // The test server answers every request with {}, which the Go and
+          // Java clients can't decode into some responses (e.g. the cat APIs,
+          // which return arrays). That error comes after the request was sent,
+          // and only the request is under test, so it is the one error allowed.
+          const DECODE_ERRORS: Record<string, RegExp> = {
+            go: /Error: json: cannot unmarshal .* into Go value of type \w+\.Response/,
+            java: /^co\.elastic\.clients\.transport\.TransportException: .* (Failed to decode response|Expecting text data but response content-type is: application\/json)$/,
+          };
+          const isDecodeError =
             capturedRequest !== "undefined" &&
-            /Error: json: cannot unmarshal .* into Go value of type \w+\.Response/.test(
+            DECODE_ERRORS[format]?.test(
               String((runError as { stderr?: string } | undefined)?.stderr),
-            );
-          if (runError !== undefined && !isGoDecodeError) {
+            ) === true;
+          if (runError !== undefined && !isDecodeError) {
             // force an assertion to have a reference to the failing test
             expect({ error: runError, source }, failureMessage).toEqual({
               error: undefined,
@@ -227,10 +274,10 @@ describe("convert", () => {
             }
           }
 
-          // The Go typed client always asks for typed_keys, which only changes
-          // how aggregation names come back in the response.
+          // The Go and Java clients always ask for typed_keys, which only
+          // changes how aggregation names come back in the response.
           if (
-            format === "go" &&
+            (format === "go" || format === "java") &&
             capturedRequest.query.typed_keys === "true" &&
             parsedRequest?.query?.typed_keys === undefined
           ) {
@@ -253,6 +300,9 @@ describe("convert", () => {
             parsedRequest?.params,
             parsedRequest?.query,
           );
+          // The Java cat APIs always ask for JSON, so they have no `v`, which
+          // only adds column headers to text output.
+          if (format === "java") delete expectedArgs.v;
           const expectedBody: JSONValue = structuredClone(
             parsedRequest?.body ?? {},
           );
@@ -269,8 +319,18 @@ describe("convert", () => {
               }
             }
           }
-          expect({ result: captured, source }, failureMessage).toEqual({
-            result: { api: parsedRequest?.api, args: expectedArgs },
+          // Arguments are compared in the canonical form too, so `10.0` matches `10`.
+          expect(
+            {
+              result:
+                typeof captured === "object"
+                  ? { ...captured, args: normalize(captured.args) }
+                  : captured,
+              source,
+            },
+            failureMessage,
+          ).toEqual({
+            result: { api: parsedRequest?.api, args: normalize(expectedArgs) },
             source,
           });
           // Bodies are compared in a canonical form, so equivalent forms that a

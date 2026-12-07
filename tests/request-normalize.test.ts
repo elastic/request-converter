@@ -58,6 +58,12 @@ describe("normalize", () => {
     );
   });
 
+  it("treats a _source list as its includes", () => {
+    expect(normalize({ _source: ["a", "b"] })).toEqual(
+      normalize({ _source: { includes: ["a", "b"] } }),
+    );
+  });
+
   it("treats _source include and exclude as their plural aliases", () => {
     expect(normalize({ _source: { include: ["a"], exclude: ["b"] } })).toEqual(
       normalize({ _source: { includes: ["a"], excludes: ["b"] } }),

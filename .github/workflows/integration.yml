@@ -136,3 +136,28 @@ jobs:
       - name: Integration tests
         run: |
           npm run test:integration-go
+  integration-tests-java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "main"
+      - name: Setup node.js
+        uses: actions/setup-node@v4
+      - name: Install
+        run: |
+          npm install
+      - name: Build
+        run: |
+          npm run build
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Prepare for testing
+        run: |
+          npm run test:setup-java
+      - name: Integration tests
+        run: |
+          npm run test:integration-java
