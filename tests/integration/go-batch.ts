@@ -1,5 +1,6 @@
 // Builds every Go example into one binary, so each test runs `<binary> <id>`
 // instead of linking its own program (about 0.4 s per example).
+import { existsSync } from "fs";
 import { mkdir, rm, writeFile } from "fs/promises";
 import childProcess from "child_process";
 import util from "util";
@@ -29,6 +30,9 @@ export function toBatchFile(code: string, id: string): string {
 export async function buildGoBatch(
   scripts: Map<string, string>,
 ): Promise<Set<string>> {
+  // Without the module that `run-go.sh` sets up, leave GO_DIR alone: creating
+  // it here would make `run-go.sh <file>` skip its setup, and every build fail.
+  if (!existsSync(`${GO_DIR}/go.mod`)) return new Set();
   await rm(BATCH_DIR, { recursive: true, force: true });
   await mkdir(BATCH_DIR, { recursive: true });
   await writeFile(
@@ -71,6 +75,9 @@ func main() { examples[os.Args[1]]() }
       failing.delete("main");
       if (failing.size === 0) {
         // shortcut: an error outside the example files disables the batch, and every test builds on its own
+        console.warn(
+          `Go batch build failed, building each test on its own:\n${output}`,
+        );
         return new Set();
       }
       for (const id of failing) {
