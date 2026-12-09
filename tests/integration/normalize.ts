@@ -45,7 +45,24 @@ const CALENDAR_UNITS: Record<string, string> = {
 const isObject = (v: JSON): v is { [key: string]: JSON } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-// Elasticsearch coerces numeric and boolean strings to the field's type.
+// Fields where a client sends a number or boolean as a string, or the reverse,
+// and Elasticsearch coerces it to the field's type. `parent.key` limits a field
+// to one parent. Any other string is compared as sent.
+const COERCED_FIELDS = new Set([
+  "number_of_shards",
+  "number_of_replicas",
+  "max_primary_shard_docs",
+  "slice.id",
+  "start",
+  "start_time",
+  "end_time",
+  "owner",
+  "routing",
+  "version",
+  "training_percent",
+  "dynamic",
+]);
+
 function scalar(v: string): JSON {
   if (v === "true") return true;
   if (v === "false") return false;
@@ -67,7 +84,7 @@ function collapse(fields: JSON, key: string): JSON {
   return out;
 }
 
-// `{"index.a.b": x}` -> `{"index": {"a": {"b": x}}}`, for index settings.
+// `{"index.a.b": x}` -> `{"index": {"a": {"b": x}}}`, inside index settings.
 function expandIndexSettings(obj: { [key: string]: JSON }): {
   [key: string]: JSON;
 } {
@@ -90,27 +107,34 @@ function expandIndexSettings(obj: { [key: string]: JSON }): {
   return out;
 }
 
-// Fields where Elasticsearch splits a comma-separated string into a list.
-const COMMA_LISTS = new Set(["index", "indices"]);
+// Fields where Elasticsearch splits a comma-separated string into a list: only
+// a body's top-level `indices` (snapshot create and restore), as `.indices`.
+const COMMA_LISTS = new Set([".indices"]);
 
-export function normalize(value: JSON, parentKey = ""): JSON {
+// The key a value is under, and whether it is inside a role mapping's `rules`.
+// Pass "settings" for a body that is index settings as a whole, like
+// put_settings'.
+export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
   if (typeof value === "string") {
     if (COMMA_LISTS.has(parentKey) && value.includes(",")) {
       return value.split(",").map((v) => v.trim());
     }
-    return scalar(value);
+    return COERCED_FIELDS.has(parentKey) ? scalar(value) : value;
   }
   if (Array.isArray(value)) {
     const items = value.map((v) =>
-      typeof v === "string" ? scalar(v) : normalize(v, parentKey),
+      typeof v === "string"
+        ? COERCED_FIELDS.has(parentKey)
+          ? scalar(v)
+          : v
+        : normalize(v, parentKey, inRules),
     );
-    // A role mapping `field` rule takes one value or an array for each field.
-    const oneOrMany = ONE_OR_MANY.has(parentKey) || parentKey === "field";
-    return oneOrMany && items.length === 1 ? items[0] : items;
+    const name = parentKey.slice(parentKey.lastIndexOf(".") + 1);
+    return ONE_OR_MANY.has(name) && items.length === 1 ? items[0] : items;
   }
   if (!isObject(value)) return value;
 
-  let obj = expandIndexSettings(value);
+  let obj = parentKey === "settings" ? expandIndexSettings(value) : value;
   if (MATCH_QUERIES.has(parentKey)) obj = collapse(obj, "query") as typeof obj;
   if (TERM_QUERIES.has(parentKey)) obj = collapse(obj, "value") as typeof obj;
 
@@ -139,7 +163,21 @@ export function normalize(value: JSON, parentKey = ""): JSON {
     ) {
       name = SOURCE_ALIASES[key];
     }
-    out[name] = normalize(v, parentKey === "field" ? "field" : name);
+    // A role mapping `field` rule takes one value or an array for each field.
+    if (
+      inRules &&
+      parentKey === "field" &&
+      Array.isArray(v) &&
+      v.length === 1
+    ) {
+      v = v[0];
+    }
+    const path = `${parentKey}.${name}`;
+    out[name] = normalize(
+      v,
+      COERCED_FIELDS.has(path) || COMMA_LISTS.has(path) ? path : name,
+      inRules || (parentKey === "" && key === "rules"),
+    );
   }
   return out;
 }
