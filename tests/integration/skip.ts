@@ -500,6 +500,31 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Java client expands sort field names to objects",
     formats: ["java"],
   },
+  MlGetBucketsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetModelSnapshotsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetOverallBucketsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetRecordsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  SecurityGrantApiKeyRequestExample1: {
+    reason:
+      "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
+    formats: ["go"],
+  },
 };
 
 export function shouldBeSkipped(

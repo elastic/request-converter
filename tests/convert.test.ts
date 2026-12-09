@@ -836,6 +836,27 @@ PUT _logstash/pipeline/my-logstash-id
     expect(code).toMatch(/Query:\s+"404"/);
   });
 
+  it("keeps a comma string as one value where Elasticsearch doesn't split it in go", async () => {
+    const code = await convertRequests(
+      `PUT _index_template/t
+{"index_patterns":"a*,b*"}`,
+      "go",
+      {},
+    );
+    expect(code).toContain(`"a*,b*"`);
+    expect(code).not.toMatch(/"a\*",\s*"b\*"/);
+  });
+
+  it("splits a comma string in reindex source.index in go", async () => {
+    const code = await convertRequests(
+      `POST _reindex
+{"source":{"index":"a,b"},"dest":{"index":"c"}}`,
+      "go",
+      {},
+    );
+    expect(code).toMatch(/"a",\s*"b"/);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(

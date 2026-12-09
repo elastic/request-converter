@@ -552,16 +552,6 @@ export class GoValueRenderer {
     typeInfo: ArrayOf,
     ctx: RenderContext,
   ): string {
-    // Elasticsearch splits a comma-separated index string, but not the items
-    // of an index array, and index names can't contain commas.
-    if (
-      typeof value === "string" &&
-      value.includes(",") &&
-      typeInfo.value.kind === "instance_of" &&
-      (typeInfo.value as InstanceOf).type.name === "IndexName"
-    ) {
-      value = value.split(",").map((v) => v.trim());
-    }
     if (!Array.isArray(value)) {
       const singleElemType = this.goTypeString(typeInfo.value, ctx);
       return `[]${singleElemType}{${this.renderGoValue(

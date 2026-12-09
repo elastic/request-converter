@@ -24,6 +24,41 @@ import { ImportTracker } from "./imports";
 import { RenderContext } from "./context";
 import { GoValueRenderer } from "./renderer";
 
+// Body fields where Elasticsearch splits a comma-separated string into a list,
+// by API. go-es types them as slices, so the string has to become one item per
+// name. Elsewhere, such as a role's index `names` or `index_patterns`, a
+// string with commas is one value and stays one item.
+const COMMA_LIST_FIELDS: Record<string, string[][]> = {
+  "snapshot.create": [["indices"]],
+  "snapshot.restore": [["indices"]],
+  reindex: [["source", "index"]],
+};
+
+function splitCommaLists(
+  api: string | undefined,
+  body: Record<string, unknown>,
+): Record<string, unknown> {
+  const paths = COMMA_LIST_FIELDS[api ?? ""];
+  if (!paths) return body;
+  const out = structuredClone(body);
+  for (const path of paths) {
+    let node: Record<string, unknown> | undefined = out;
+    for (const key of path.slice(0, -1)) {
+      const next: unknown = node?.[key];
+      node =
+        next && typeof next === "object" && !Array.isArray(next)
+          ? (next as Record<string, unknown>)
+          : undefined;
+    }
+    const last = path[path.length - 1];
+    const value = node?.[last];
+    if (node && typeof value === "string" && value.includes(",")) {
+      node[last] = value.split(",").map((v) => v.trim());
+    }
+  }
+  return out;
+}
+
 export class GoExporter implements FormatExporter {
   async check(requests: ParsedRequest[]): Promise<boolean> {
     return requests
@@ -472,7 +507,7 @@ func main() {
       return;
     }
 
-    const body = req.body as Record<string, unknown>;
+    const body = splitCommaLists(req.api, req.body as Record<string, unknown>);
     if (Object.keys(body).length === 0) return;
 
     // Use the expanded schema so top-level generics resolve to json.RawMessage.
