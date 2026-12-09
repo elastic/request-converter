@@ -7,7 +7,7 @@ import { convertRequests } from "../../src/convert";
 import { parseRequest, ParsedRequest, JSONValue } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
-import { normalize } from "./normalize";
+import { normalize, normalizeArgs } from "./normalize";
 import { buildGoBatch, GO_BATCH_BINARY } from "./go-batch";
 import {
   compileJavaBatch,
@@ -78,6 +78,15 @@ async function routeOf(
     return path;
   }
 }
+
+// APIs whose whole body is index settings, so the normalizer reads it as
+// settings and expands its `index.*` keys.
+const SETTINGS_BODIES = new Set([
+  "indices.put_settings",
+  "indices.put_data_stream_settings",
+]);
+const bodyKey = (req?: ParsedRequest): string =>
+  SETTINGS_BODIES.has(req?.api ?? "") ? "settings" : "";
 
 describe("convert", () => {
   const examples: Example[] = [];
@@ -324,22 +333,28 @@ describe("convert", () => {
             {
               result:
                 typeof captured === "object"
-                  ? { ...captured, args: normalize(captured.args) }
+                  ? { ...captured, args: normalizeArgs(captured.args) }
                   : captured,
               source,
             },
             failureMessage,
           ).toEqual({
-            result: { api: parsedRequest?.api, args: normalize(expectedArgs) },
+            result: {
+              api: parsedRequest?.api,
+              args: normalizeArgs(expectedArgs),
+            },
             source,
           });
           // Bodies are compared in a canonical form, so equivalent forms that a
           // client may send (a shorthand expanded, a number as a string) match.
           expect(
-            { result: normalize(capturedRequest.body), source },
+            {
+              result: normalize(capturedRequest.body, bodyKey(parsedRequest)),
+              source,
+            },
             failureMessage,
           ).toEqual({
-            result: normalize(expectedBody),
+            result: normalize(expectedBody, bodyKey(parsedRequest)),
             source,
           });
         },
