@@ -8,6 +8,7 @@ import { parseRequest, ParsedRequest } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
 import { normalize } from "./normalize";
+import { buildGoBatch, GO_BATCH_BINARY } from "./go-batch";
 import { Model } from "../../src/metamodel";
 
 const execAsync = util.promisify(childProcess.exec);
@@ -75,7 +76,28 @@ describe("convert", () => {
     }
   }
 
-  for (const example of examples) {
+  // Go examples built into one binary, by id. Built before the tests, since
+  // linking a program per example takes most of the Go run.
+  let goBatch = new Set<string>();
+  const goScripts = new Map<string, string>();
+  const goId = (i: number) => `example${i}`;
+  beforeAll(async () => {
+    if (process.env.ONLY_FORMAT && process.env.ONLY_FORMAT != "go") return;
+    for (const [i, { source }] of examples.entries()) {
+      try {
+        const code = await convertRequests(source, "go", {
+          complete: true,
+          elasticsearchUrl: "http://127.0.0.1:9876",
+        });
+        goScripts.set(goId(i), code as string);
+      } catch {
+        // the test reports the conversion error
+      }
+    }
+    goBatch = await buildGoBatch(goScripts);
+  }, 30 * 60 * 1000);
+
+  for (const [i, example] of examples.entries()) {
     const { key, source } = example;
     for (const format of Object.keys(TEST_FORMATS)) {
       if (process.env.ONLY_FORMAT && format != process.env.ONLY_FORMAT) {
@@ -93,10 +115,12 @@ describe("convert", () => {
           skipReason: string,
           source: string,
         ): Promise<void> => {
-          const code = await convertRequests(source, format, {
-            complete: true,
-            elasticsearchUrl: "http://localhost:9876",
-          });
+          const code =
+            (format == "go" && goScripts.get(goId(i))) ||
+            (await convertRequests(source, format, {
+              complete: true,
+              elasticsearchUrl: "http://localhost:9876",
+            }));
 
           const ext = TEST_FORMATS[format];
           await writeFile(`.tmp.request.${ext}`, code as string);
@@ -106,7 +130,12 @@ describe("convert", () => {
           let runError: unknown;
           try {
             await execAsync(
-              path.join(__dirname, `./run-${format}.sh .tmp.request.${ext}`),
+              format == "go" && goBatch.has(goId(i))
+                ? `${GO_BATCH_BINARY} ${goId(i)}`
+                : path.join(
+                    __dirname,
+                    `./run-${format}.sh .tmp.request.${ext}`,
+                  ),
             );
           } catch (err) {
             runError = err;
