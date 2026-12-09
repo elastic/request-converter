@@ -89,27 +89,49 @@ describe("convert", () => {
           });
 
           const ext = TEST_FORMATS[format];
-          let parsedRequest: ParsedRequest | undefined;
           await writeFile(`.tmp.request.${ext}`, code as string);
 
           const failureMessage = `Failed code snippet:\n\n${source}\n\n${code}\n\n`;
 
+          let runError: unknown;
           try {
             await execAsync(
               path.join(__dirname, `./run-${format}.sh .tmp.request.${ext}`),
             );
-            parsedRequest = await parseRequest(source);
           } catch (err) {
+            runError = err;
+          }
+          await rm(`.tmp.request.${ext}`);
+          const parsedRequest: ParsedRequest | undefined = await parseRequest(
+            source,
+          );
+
+          const res = await fetch("http://localhost:9876/__getLastRequest");
+          const capturedRequest = await res.json();
+
+          // The test server answers every request with {}, which the Go typed
+          // client can't decode into some responses (e.g. the cat APIs, which
+          // return arrays). That error comes after the request was sent, and
+          // only the request is under test, so it is the one error allowed.
+          const isGoDecodeError =
+            format === "go" &&
+            capturedRequest !== "undefined" &&
+            /Error: json: cannot unmarshal .* into Go value of type \w+\.Response/.test(
+              String((runError as { stderr?: string } | undefined)?.stderr),
+            );
+          if (runError !== undefined && !isGoDecodeError) {
             // force an assertion to have a reference to the failing test
-            expect({ error: err, source }, failureMessage).toEqual({
+            expect({ error: runError, source }, failureMessage).toEqual({
               error: undefined,
               source,
             });
           }
-          await rm(`.tmp.request.${ext}`);
-
-          const res = await fetch("http://localhost:9876/__getLastRequest");
-          const capturedRequest = await res.json();
+          if (capturedRequest === "undefined") {
+            expect(
+              { error: "no request was sent", source },
+              failureMessage,
+            ).toEqual({ error: undefined, source });
+          }
 
           if (capturedRequest.method != "GET") {
             // arguments expected in the query are also accepted in the body

@@ -1,5 +1,6 @@
 import { TypeName } from "../../metamodel";
 import { GO_BASE_IMPORT } from "./constants";
+import { enumPackageName } from "./naming";
 
 export class ImportTracker {
   private imports = new Set<string>();
@@ -64,7 +65,7 @@ export class ImportTracker {
   }
 
   addEnumPackage(typeName: TypeName): void {
-    const enumPkgName = typeName.name.toLowerCase();
+    const enumPkgName = enumPackageName(typeName);
     this.imports.add(`${GO_BASE_IMPORT}/typedapi/types/enums/${enumPkgName}`);
   }
 
