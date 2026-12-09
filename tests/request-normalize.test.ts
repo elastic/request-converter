@@ -30,6 +30,26 @@ describe("normalize", () => {
       normalize({ settings: { index: { number_of_replicas: "0" } } }),
     );
     expect(normalize({ owner: "true" })).toEqual(normalize({ owner: true }));
+    expect(normalize({ slice: { id: "0" } })).toEqual(
+      normalize({ slice: { id: 0 } }),
+    );
+  });
+
+  it("compares other strings and keys as sent", () => {
+    // a document field keeps its type
+    expect(normalize({ doc: { code: "01" } })).not.toEqual(
+      normalize({ doc: { code: 1 } }),
+    );
+    expect(normalize({ doc: { id: "1" } })).not.toEqual(
+      normalize({ doc: { id: 1 } }),
+    );
+    // index.* is only expanded inside settings
+    expect(normalize({ doc: { "index.a": 1 } })).not.toEqual(
+      normalize({ doc: { index: { a: 1 } } }),
+    );
+    expect(normalize({ "index.a": "1" }, "settings")).toEqual(
+      normalize({ index: { a: "1" } }, "settings"),
+    );
   });
 
   it("accepts one value or an array only where the field takes either", () => {
