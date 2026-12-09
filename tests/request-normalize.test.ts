@@ -33,6 +33,13 @@ describe("normalize", () => {
     expect(normalize({ slice: { id: "0" } })).toEqual(
       normalize({ slice: { id: 0 } }),
     );
+    // only under the listed parent
+    expect(normalize({ doc: { version: "1" } })).not.toEqual(
+      normalize({ doc: { version: 1 } }),
+    );
+    expect(normalize({ start: "1454530200001" })).not.toEqual(
+      normalize({ start: 1454530200001 }),
+    );
   });
 
   it("compares other strings and keys as sent", () => {
