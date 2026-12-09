@@ -14,7 +14,7 @@ const MATCH_QUERIES = new Set([
 // Queries whose `{"field": {"value": x}}` form has the shorthand `{"field": x}`.
 const TERM_QUERIES = new Set(["term", "prefix", "wildcard", "regexp", "fuzzy"]);
 // Fields that take one value or an array of values.
-const ONE_OR_MANY = new Set(["routing", "input", "role_descriptors"]);
+const ONE_OR_MANY = new Set(["routing", "input"]);
 
 // `calendar_interval` units and their single-unit aliases.
 const CALENDAR_UNITS: Record<string, string> = {
@@ -31,21 +31,23 @@ const isObject = (v: JSON): v is { [key: string]: JSON } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 // Fields where a client sends a number or boolean as a string, or the reverse,
-// and Elasticsearch coerces it to the field's type. `parent.key` limits a field
-// to one parent. Any other string is compared as sent.
+// and Elasticsearch coerces it to the field's type, as `parent.key` (`.key` for
+// a top-level field). Any other string is compared as sent.
 const COERCED_FIELDS = new Set([
-  "number_of_shards",
-  "number_of_replicas",
-  "max_primary_shard_docs",
+  "settings.number_of_shards",
+  "settings.number_of_replicas",
+  "index.number_of_shards",
+  "index.number_of_replicas",
+  "conditions.max_primary_shard_docs",
   "slice.id",
-  "start",
-  "start_time",
-  "end_time",
-  "owner",
-  "routing",
-  "version",
-  "training_percent",
-  "dynamic",
+  "events.start_time",
+  "events.end_time",
+  ".owner",
+  ".routing",
+  "pipeline_metadata.version",
+  "regression.training_percent",
+  "mappings.dynamic",
+  "mapping_addition.dynamic",
 ]);
 
 function scalar(v: string): JSON {
