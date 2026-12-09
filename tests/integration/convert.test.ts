@@ -114,8 +114,10 @@ describe("convert", () => {
   }
   // A few example names are used by two endpoints: name those after their
   // endpoint too, so a skip can target one of them.
+  const counts = new Map<string, number>();
+  for (const { key } of examples) counts.set(key, (counts.get(key) ?? 0) + 1);
   for (const example of examples) {
-    if (examples.filter((e) => e.key === example.key).length > 1) {
+    if ((counts.get(example.key) ?? 0) > 1) {
       example.key = `${example.key}[${example.api}]`;
     }
   }
@@ -161,6 +163,9 @@ describe("convert", () => {
   for (const [i, example] of examples.entries()) {
     const { key, source } = example;
     for (const format of Object.keys(TEST_FORMATS)) {
+      // Java needs a JDK and the converter jar (test:setup-java), so it only
+      // runs when asked for.
+      if (format == "java" && process.env.ONLY_FORMAT != "java") continue;
       if (process.env.ONLY_FORMAT && format != process.env.ONLY_FORMAT) {
         continue;
       }

@@ -42,6 +42,16 @@ export function javaRequests(requests: ParsedRequest[]): JavaRequest[] {
     });
 }
 
+// JSON with every non-ASCII character escaped as \uXXXX.
+// shortcut: the JSON is still a command-line argument, limited to 128 KiB on
+// Linux; reading it from stdin needs java-request-converter to support it
+export function asciiJson(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[\u0080-\uffff]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 /**
  * Converts requests with the java-request-converter jar, which needs a Java 21
  * runtime. Only available outside the browser, when the jar path is set in
@@ -58,10 +68,18 @@ export class JavaExporter implements FormatExporter {
     requests: ParsedRequest[],
     options: ConvertOptions,
   ): Promise<string> {
+    // Like the other exporters: a request for another service, or one that
+    // matches no endpoint, can't be converted.
+    if (!(await this.check(requests)) || requests.some((req) => !req.request)) {
+      throw new Error("Cannot perform conversion");
+    }
     const args = [
+      // The JVM decodes arguments and encodes output with the locale's charset,
+      // so the JSON is passed as ASCII and the code read back as UTF-8.
+      "-Dstdout.encoding=UTF-8",
       "-jar",
       this.jar,
-      JSON.stringify(javaRequests(requests)),
+      asciiJson(javaRequests(requests)),
       options.complete ? "true" : "false",
     ];
     if (options.elasticsearchUrl) args.push(options.elasticsearchUrl);
@@ -80,7 +98,9 @@ export class JavaExporter implements FormatExporter {
           (requests.length === 1 && requests[0].api) || "",
         );
       }
-      throw new Error(`Java converter failed: ${stderr ?? err}`);
+      throw new Error(
+        `Java converter failed: ${stderr || (err as Error).message}`,
+      );
     }
   }
 }
