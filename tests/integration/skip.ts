@@ -4,33 +4,45 @@ type SkippedTest = {
 };
 
 const skip: Record<string, SkippedTest | SkippedTest[]> = {
-  MultiTermVectorsRequestExample2: {
-    reason: "client sends query properties in the body",
-    formats: ["python", "javascript", "go"],
-  },
-  RenderSearchTemplateRequestExample1: {
-    reason: "client uses a different URL alternative",
-    formats: ["python", "javascript"],
-  },
+  MultiTermVectorsRequestExample2: [
+    {
+      reason: "client sends query properties in the body",
+      formats: ["python", "javascript", "go"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
+  RenderSearchTemplateRequestExample1: [
+    {
+      reason: "client uses a different URL alternative",
+      formats: ["python", "javascript"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
   CatFielddataRequestExample1: {
     reason: "client uses a different URL alternative",
-    formats: ["python", "javascript", "php", "ruby", "go"],
+    formats: ["python", "javascript", "php", "ruby", "go", "cli"],
   },
   indicesPutAliasRequestExample1: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby", "go"],
+    formats: ["ruby", "go", "cli"],
   },
   indicesPutAliasRequestExample2: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby"],
+    formats: ["ruby", "cli"],
   },
   indicesPutAliasRequestExample3: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby", "javascript"],
+    formats: ["ruby", "javascript", "cli"],
   },
   IndicesDeleteAliasExample1: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby"],
+    formats: ["ruby", "cli"],
   },
   PostChatCompletionRequestExample1: {
     reason: "client does not have this endpoint yet",
@@ -82,19 +94,19 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   ],
   MlGetBucketsExample1: {
     reason: "client converts string to a number",
-    formats: ["javascript"],
+    formats: ["javascript", "cli"],
   },
   MlGetModelSnapshotsExample1: {
     reason: "client converts string to a number",
-    formats: ["javascript"],
+    formats: ["javascript", "cli"],
   },
   MlGetOverallBucketsExample1: {
     reason: "client converts string to a number",
-    formats: ["javascript"],
+    formats: ["javascript", "cli"],
   },
   MlGetRecordsExample1: {
     reason: "client converts string to a number",
-    formats: ["javascript"],
+    formats: ["javascript", "cli"],
   },
   SamlServiceProviderMetadataRequestExample1: {
     reason: "client implements this endpoints as PUT, but example uses POST",
@@ -102,12 +114,18 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   SecurityInvalidateApiKeyRequestExample5: {
     reason: "example passes boolean in string format",
-    formats: ["python", "go"],
+    formats: ["python", "go", "cli"],
   },
-  SnapshotRestoreRequestExample2: {
-    reason: "example passes invalid `indices` field in the body",
-    formats: ["python", "go"],
-  },
+  SnapshotRestoreRequestExample2: [
+    {
+      reason: "example passes invalid `indices` field in the body",
+      formats: ["python", "go"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
   IndicesDeleteSampleConfigurationRequest1: {
     reason: "removed endpoint",
     formats: ["ruby", "go"],
@@ -136,10 +154,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "typed client adds typed_keys parameter",
     formats: ["go"],
   },
-  AsyncSearchSubmitRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
+  AsyncSearchSubmitRequestExample1: [
+    {
+      reason: "typed client adds typed_keys parameter",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
   ClearScrollRequestExample1: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -170,16 +194,28 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  IndicesPutIndexTemplateRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  IndicesPutIndexTemplateRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
+  IndicesPutIndexTemplateRequestExample1: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
+  IndicesPutIndexTemplateRequestExample2: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   MlEvaluateDataFrameRequestExample4: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -266,11 +302,18 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  ReindexRequestExample3: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
+  ReindexRequestExample3: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason:
+        "CLI does not coerce numeric string for number-or-string union flag",
+      formats: ["cli"],
+    },
+  ],
   ReindexRequestExample4: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -304,11 +347,17 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "typed client adds typed_keys parameter",
     formats: ["go"],
   },
-  SearchMvtRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
+  SearchMvtRequestExample1: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   SearchRequestExample1: {
     reason: "typed client adds typed_keys parameter",
     formats: ["go"],
@@ -370,16 +419,28 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  SnapshotCreateRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SnapshotRestoreRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
+  SnapshotCreateRequestExample1: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI splits comma-separated indices into an array",
+      formats: ["cli"],
+    },
+  ],
+  SnapshotRestoreRequestExample1: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI splits comma-separated indices into an array",
+      formats: ["cli"],
+    },
+  ],
   SynonymsPutRequestExample1: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -450,11 +511,17 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  indicesPutTemplateRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
+  indicesPutTemplateRequestExample2: [
+    {
+      reason:
+        "typed client canonicalizes request body (query shorthand, string/array coercion)",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   CancelReindexRequestExample1: {
     reason: "PHP does not currently include reindex endpoints",
     formats: ["php"],
@@ -535,34 +602,59 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client sends a single value as an array",
     formats: ["go"],
   },
-  CreateFollowIndexRequestExample1: {
-    reason: "Go client expands dotted setting names into nested objects",
-    formats: ["go"],
-  },
+  CreateFollowIndexRequestExample1: [
+    {
+      reason: "Go client expands dotted setting names into nested objects",
+      formats: ["go"],
+    },
+    {
+      reason:
+        "CLI does not coerce numeric string for number-or-string union flag",
+      formats: ["cli"],
+    },
+  ],
   IndicesPutDataStreamSettingsRequestExample1: {
     reason: "Go client expands dotted setting names into nested objects",
     formats: ["go"],
   },
-  indicesSimulateTemplateRequestExample1: {
-    reason: "Go client expands dotted setting names into nested objects",
-    formats: ["go"],
-  },
+  indicesSimulateTemplateRequestExample1: [
+    {
+      reason: "Go client expands dotted setting names into nested objects",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   ClusterPutComponentTemplateRequestExample1: {
     reason: "Go client changes a value between number, boolean and string",
     formats: ["go"],
   },
-  indicesPutTemplateRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
+  indicesPutTemplateRequestExample1: [
+    {
+      reason: "Go client changes a value between number, boolean and string",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   indicesRolloverRequestExample1: {
     reason: "Go client changes a value between number, boolean and string",
     formats: ["go"],
   },
-  LogstashPutPipelineRequestExample1: {
-    reason: "Go client changes a value between number, boolean and string",
-    formats: ["go"],
-  },
+  LogstashPutPipelineRequestExample1: [
+    {
+      reason: "Go client changes a value between number, boolean and string",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
   SimulateIngestRequestExample4: {
     reason: "Go client changes a value between number, boolean and string",
     formats: ["go"],
@@ -575,10 +667,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client omits empty objects",
     formats: ["go"],
   },
-  SecurityBulkUpdateApiKeysRequestExample2: {
-    reason: "Go client omits empty objects",
-    formats: ["go"],
-  },
+  SecurityBulkUpdateApiKeysRequestExample2: [
+    {
+      reason: "Go client omits empty objects",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   UpdateApiKeyRequestExample2: {
     reason: "Go client omits empty objects",
     formats: ["go"],
@@ -625,10 +723,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "example uses a function_score shorthand the Go client types do not support",
     formats: ["go"],
   },
-  CatJobsRequestExample1: {
-    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
-    formats: ["go"],
-  },
+  CatJobsRequestExample1: [
+    {
+      reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI schema rejects short column aliases in h parameter",
+      formats: ["cli"],
+    },
+  ],
   CatNodesRequestExample2: {
     reason: "go-elasticsearch sends the h parameter as expand_wildcards",
     formats: ["go"],
@@ -657,6 +761,109 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason:
       "example uses a number in a match query and from/to in a range query",
     formats: ["go"],
+  },
+  DeleteAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  GetAutoscalingCapacityRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  GetAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  PutAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  PutAutoscalingPolicyRequestExample2: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ConnectorUpdateLastSyncRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownDeleteNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownGetNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownPutNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  PutLifecycleRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample2: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample3: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample4: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample5: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample6: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  indicesAnalyzeRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  MlPutDatafeedExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SecurityBulkUpdateApiKeysRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlAuthenticateRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlCompleteLogoutRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlCompleteLogoutRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  DeleteByQueryRequestExample4: {
+    reason:
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  UpdateByQueryRequestExample4: {
+    reason:
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  PutLlamaRequestExample3: {
+    reason:
+      "CLI schema requires underscore task_type instead of hyphenated path value",
+    formats: ["cli"],
   },
 };
 
