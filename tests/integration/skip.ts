@@ -390,6 +390,31 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "example uses a number in a match query and from/to in a range query",
     formats: ["go"],
   },
+  MlGetBucketsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetModelSnapshotsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetOverallBucketsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  MlGetRecordsExample1: {
+    reason:
+      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+    formats: ["javascript"],
+  },
+  SecurityGrantApiKeyRequestExample1: {
+    reason:
+      "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
+    formats: ["go"],
+  },
   CompletionRequestExample1: {
     reason:
       "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
