@@ -634,13 +634,9 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     formats: ["go"],
   },
   // Examples that exist only in the 9.6 schema.
-  KnnEvalRequestExample1: {
-    reason:
-      "Go exporter renders a float field as Float64 where go-es has float32",
-    formats: ["go"],
-  },
   DecisionRequestExample1: {
-    reason: "Go exporter renders a string dictionary as map[string]interface{}",
+    reason:
+      "Go client can't send a null choice: go-es types choices as map[string]string (elastic/go-elasticsearch#1634)",
     formats: ["go"],
   },
   DocumentExtractionRequestExample2: {
