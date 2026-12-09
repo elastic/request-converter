@@ -1,5 +1,10 @@
 # request-converter change log
 
+## 9.6.8 (2026-12-09)
+* Add the Go exporter ([#170](https://github.com/elastic/request-converter/pull/170))
+* Fix Go exporter bugs found by the Go integration tests ([#171](https://github.com/elastic/request-converter/pull/171))
+* Build all Go integration examples into one binary ([#173](https://github.com/elastic/request-converter/pull/173))
+
 ## 9.6.7 (2026-12-03)
 * Map CLI unsupported endpoint errors ([#152](https://github.com/elastic/request-converter/pull/152))
 
