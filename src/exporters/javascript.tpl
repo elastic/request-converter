@@ -23,10 +23,10 @@ const response{{#if @index}}{{@index}}{{/if}} = await client.{{camelCase this.ap
   {{/each}}
   {{#ifRequestBodyKind "properties"}}
   {{#each this.body}}
-  "{{alias @key ../this.request.body.properties}}": {{{json this}}},
+  "{{alias @key ../this.request.body.properties}}": {{{jsonBody this}}},
   {{/each}}
   {{else ifRequestBodyKind "value"}}
-  "{{#if this.request.body.codegenName}}{{this.request.body.codegenName}}{{else}}body{{/if}}": {{{json this.body}}},
+  "{{#if this.request.body.codegenName}}{{this.request.body.codegenName}}{{else}}body{{/if}}": {{{jsonBody this.body}}},
   {{/ifRequestBodyKind}}
 })
 {{else}}
@@ -40,7 +40,7 @@ const response{{#if @index}}{{@index}}{{/if}} = await client.transport.request({
   querystring: {{{json this.query}}},
   {{/if}}
   {{#if this.body}}
-  body: {{{json this.body}}},
+  body: {{{jsonBody this.body}}},
   {{/if}}
 })
 {{/supportedApi}}

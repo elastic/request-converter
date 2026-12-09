@@ -26,7 +26,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   indicesPutAliasRequestExample3: {
     reason: "client uses a different URL alternative",
-    formats: ["ruby", "javascript"],
+    formats: ["ruby"],
   },
   IndicesDeleteAliasExample1: {
     reason: "client uses a different URL alternative",
@@ -80,22 +80,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     },
     { reason: "Go client sends a single value as an array", formats: ["go"] },
   ],
-  MlGetBucketsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetModelSnapshotsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetOverallBucketsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
-  MlGetRecordsExample1: {
-    reason: "client converts string to a number",
-    formats: ["javascript"],
-  },
   SamlServiceProviderMetadataRequestExample1: {
     reason: "client implements this endpoints as PUT, but example uses POST",
     formats: ["php", "ruby"],
