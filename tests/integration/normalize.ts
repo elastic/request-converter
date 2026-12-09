@@ -30,7 +30,24 @@ const CALENDAR_UNITS: Record<string, string> = {
 const isObject = (v: JSON): v is { [key: string]: JSON } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-// Elasticsearch coerces numeric and boolean strings to the field's type.
+// Fields where a client sends a number or boolean as a string, or the reverse,
+// and Elasticsearch coerces it to the field's type. `parent.key` limits a field
+// to one parent. Any other string is compared as sent.
+const COERCED_FIELDS = new Set([
+  "number_of_shards",
+  "number_of_replicas",
+  "max_primary_shard_docs",
+  "slice.id",
+  "start",
+  "start_time",
+  "end_time",
+  "owner",
+  "routing",
+  "version",
+  "training_percent",
+  "dynamic",
+]);
+
 function scalar(v: string): JSON {
   if (v === "true") return true;
   if (v === "false") return false;
@@ -52,7 +69,7 @@ function collapse(fields: JSON, key: string): JSON {
   return out;
 }
 
-// `{"index.a.b": x}` -> `{"index": {"a": {"b": x}}}`, for index settings.
+// `{"index.a.b": x}` -> `{"index": {"a": {"b": x}}}`, inside index settings.
 function expandIndexSettings(obj: { [key: string]: JSON }): {
   [key: string]: JSON;
 } {
@@ -75,15 +92,19 @@ function expandIndexSettings(obj: { [key: string]: JSON }): {
   return out;
 }
 
+// `parentKey` is the key the value is under. Pass "settings" for a body that is
+// index settings as a whole, like put_settings'.
 export function normalize(value: JSON, parentKey = ""): JSON {
-  if (typeof value === "string") return scalar(value);
+  if (typeof value === "string") {
+    return COERCED_FIELDS.has(parentKey) ? scalar(value) : value;
+  }
   if (Array.isArray(value)) {
     const items = value.map((v) => normalize(v, parentKey));
     return ONE_OR_MANY.has(parentKey) && items.length === 1 ? items[0] : items;
   }
   if (!isObject(value)) return value;
 
-  let obj = expandIndexSettings(value);
+  let obj = parentKey === "settings" ? expandIndexSettings(value) : value;
   if (MATCH_QUERIES.has(parentKey)) obj = collapse(obj, "query") as typeof obj;
   if (TERM_QUERIES.has(parentKey)) obj = collapse(obj, "value") as typeof obj;
 
@@ -105,7 +126,8 @@ export function normalize(value: JSON, parentKey = ""): JSON {
     // `aggs` is an alias of `aggregations`.
     const name =
       key === "aggs" && !("aggregations" in obj) ? "aggregations" : key;
-    out[name] = normalize(v, name);
+    const path = `${parentKey}.${name}`;
+    out[name] = normalize(v, COERCED_FIELDS.has(path) ? path : name);
   }
   return out;
 }
