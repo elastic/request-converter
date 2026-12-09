@@ -415,31 +415,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
     formats: ["go"],
   },
-  CompletionRequestExample1: {
-    reason:
-      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
-    formats: ["go"],
-  },
-  RerankRequestExample1: {
-    reason:
-      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
-    formats: ["go"],
-  },
-  RerankRequestExample2: {
-    reason:
-      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
-    formats: ["go"],
-  },
-  RerankRequestExample3: {
-    reason:
-      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
-    formats: ["go"],
-  },
-  SparseEmbeddingRequestExample1: {
-    reason:
-      "go-elasticsearch types the response as an array, but Elasticsearch returns an object",
-    formats: ["go"],
-  },
 };
 
 export function shouldBeSkipped(

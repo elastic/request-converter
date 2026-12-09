@@ -112,7 +112,9 @@ function responseFor(model: Model, api?: string): TestResponse {
   const example = Object.values(examples ?? {})[0]?.value;
   if (example !== undefined) {
     try {
-      return json(JSON.stringify(JSON.parse(example)));
+      // Sent as written: re-serializing would rewrite number literals (50.0, 1E-4).
+      JSON.parse(example);
+      return json(example);
     } catch {
       // Not JSON (e.g. placeholders in the example): use the empty body below.
     }
@@ -132,6 +134,14 @@ const SETTINGS_BODIES = new Set([
 ]);
 const bodyKey = (req?: ParsedRequest): string =>
   SETTINGS_BODIES.has(req?.api ?? "") ? "settings" : "";
+
+const GO_ARRAY_RESPONSES = new Set([
+  "CompletionRequestExample1",
+  "RerankRequestExample1",
+  "RerankRequestExample2",
+  "RerankRequestExample3",
+  "SparseEmbeddingRequestExample1",
+]);
 
 describe("convert", () => {
   const examples: Example[] = [];
@@ -232,7 +242,18 @@ describe("convert", () => {
           const res = await fetch("http://127.0.0.1:9876/__getLastRequest");
           const capturedRequest = await res.json();
 
-          if (runError !== undefined) {
+          // go-elasticsearch types these responses as an array, but Elasticsearch
+          // returns an object (elastic/go-elasticsearch#1626), so the Go client
+          // fails to decode the response example after sending the request.
+          // The request is still checked.
+          const goArrayResponse =
+            format === "go" &&
+            GO_ARRAY_RESPONSES.has(key) &&
+            capturedRequest !== "undefined" &&
+            /Error: json: cannot unmarshal .* into Go value of type \w+\.Response/.test(
+              String((runError as { stderr?: string } | undefined)?.stderr),
+            );
+          if (runError !== undefined && !goArrayResponse) {
             // force an assertion to have a reference to the failing test
             expect({ error: runError, source }, failureMessage).toEqual({
               error: undefined,
