@@ -9,6 +9,8 @@ import {
   Enum,
   TypeAlias,
   TypeName,
+  InternalTag,
+  LiteralValue,
 } from "../../metamodel";
 import { RenderContext } from "./context";
 import { escapeGoString as goEscape } from "./escape";
@@ -17,6 +19,7 @@ import {
   resolveGoFieldName,
   goTypeName,
   enumMemberName,
+  enumPackageName,
 } from "./naming";
 
 export class GoValueRenderer {
@@ -163,7 +166,7 @@ export class GoValueRenderer {
         if (ctx.resolver.isStringType(inst.type)) return "string";
         const enumType = ctx.resolver.isEnumType(inst.type);
         if (enumType) {
-          const enumPkg = inst.type.name.toLowerCase();
+          const enumPkg = enumPackageName(inst.type);
           ctx.imports.addEnumPackage(inst.type);
           return `${enumPkg}.${toPascalCase(inst.type.name)}`;
         }
@@ -316,6 +319,8 @@ export class GoValueRenderer {
         }
         return `"${this.escapeGoString(strValue)}"`;
       }
+      const tagged = this.taggedVariant(value, typeInfo.type, ctx);
+      if (tagged) return this.renderGoValue(value, tagged, ctx);
       // A named union alias is an `any` interface in go-es, so render its
       // natural form rather than collapsing a single value into a slice.
       return this.renderUnionOf(value, resolved as UnionOf, ctx, prop, true);
@@ -575,6 +580,44 @@ export class GoValueRenderer {
     return `[]${elemType}{\n${elements.join("\n")}\n${ctx.indent()}}`;
   }
 
+  // The member of an internally tagged union alias (e.g. mapping `Property`,
+  // tagged by `type`) that an object value selects, falling back to the
+  // default tag when the value has none.
+  private taggedVariant(
+    value: unknown,
+    aliasName: TypeName,
+    ctx: RenderContext,
+  ): InstanceOf | undefined {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      return undefined;
+    }
+    const alias = ctx.resolver.getType(aliasName.name, aliasName.namespace);
+    if (
+      alias?.kind !== "type_alias" ||
+      (alias as TypeAlias).variants?.kind !== "internal_tag" ||
+      (alias as TypeAlias).type.kind !== "union_of"
+    ) {
+      return undefined;
+    }
+    const { tag, defaultTag } = (alias as TypeAlias).variants as InternalTag;
+    const tagValue = (value as Record<string, unknown>)[tag] ?? defaultTag;
+    for (const item of ((alias as TypeAlias).type as UnionOf).items) {
+      if (item.kind !== "instance_of") continue;
+      const inst = item as InstanceOf;
+      const def = ctx.resolver.getType(inst.type.name, inst.type.namespace);
+      const tagProp = (def as Interface | undefined)?.properties?.find(
+        (p) => p.name === tag,
+      );
+      if (
+        tagProp?.type.kind === "literal_value" &&
+        (tagProp.type as LiteralValue).value === tagValue
+      ) {
+        return inst;
+      }
+    }
+    return undefined;
+  }
+
   private renderUnionOf(
     value: unknown,
     typeInfo: UnionOf,
@@ -710,7 +753,7 @@ export class GoValueRenderer {
         m.name.toLowerCase() === strValue.toLowerCase(),
     );
     ctx.imports.addEnumPackage(typeName);
-    const enumPkg = typeName.name.toLowerCase();
+    const enumPkg = enumPackageName(typeName);
     const prefix = prop && !prop.required ? "&" : "";
     if (member) {
       return `${prefix}${enumPkg}.${enumMemberName(member.name)}`;

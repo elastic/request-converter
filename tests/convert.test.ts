@@ -122,8 +122,6 @@ describe("convert", () => {
 
 res1, err := es.Search().
 	Index("my-index").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Term: map[string]types.TermQuery{
@@ -131,6 +129,8 @@ res1, err := es.Search().
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -171,8 +171,6 @@ func main() {
 
 	res1, err := es.Search().
 		Index("my-index").
-		From(40).
-		Size(20).
 		Request(&search.Request{
 			Query: &types.Query{
 				Term: map[string]types.TermQuery{
@@ -180,6 +178,8 @@ func main() {
 				},
 			},
 		}).
+		From(40).
+		Size(20).
 		Do(context.Background())
 	if err != nil {
 		log.Fatalf("Error: %s", err)
@@ -588,14 +588,14 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001,my-index-000002").
-	From(40).
-	Size(20).
 	DefaultOperator(operator.And).
 	Request(&search.Request{
 		Query: &types.Query{
 			MatchAll: &types.MatchAllQuery{},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -612,8 +612,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Range: map[string]types.RangeQuery{
@@ -631,6 +629,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -720,6 +720,112 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	Do(context.Background())
+`,
+    );
+  });
+
+  it("converts mapping properties to go by their type tag", async () => {
+    expect(
+      await convertRequests(
+        `PUT /my-index/_mapping
+{"properties":{"title":{"type":"text"},"created":{"type":"date","format":"yyyy"},"user":{"properties":{"id":{"type":"keyword"}}}}}`,
+        "go",
+        {},
+      ),
+    ).toEqual(
+      `res, err := es.Indices.PutMapping("my-index").
+	Request(&putmapping.Request{
+		Properties: map[string]types.Property{
+			"title": types.TextProperty{
+				Type: "text",
+			},
+			"created": types.DateProperty{
+				Type:   "date",
+				Format: some.String("yyyy"),
+			},
+			"user": types.ObjectProperty{
+				Properties: map[string]types.Property{
+					"id": types.KeywordProperty{
+						Type: "keyword",
+					},
+				},
+			},
+		},
+	}).
+	Do(context.Background())
+`,
+    );
+  });
+
+  it("converts a dictionary body to go as a raw body", async () => {
+    expect(
+      await convertRequests(
+        `PUT /_security/privilege
+{"myapp":{"read":{"actions":["data:read/*"]}}}`,
+        "go",
+        {},
+      ),
+    ).toEqual(
+      `res, err := es.Security.PutPrivileges().
+	Raw(strings.NewReader("{\\"myapp\\":{\\"read\\":{\\"actions\\":[\\"data:read/*\\"]}}}")).
+	Do(context.Background())
+`,
+    );
+  });
+
+  it("converts dotted enum values to go", async () => {
+    expect(
+      await convertRequests(
+        `GET _cat/ml/anomaly_detectors?h=id,data.processed_records`,
+        "go",
+        {},
+      ),
+    ).toEqual(
+      `res, err := es.Cat.MlJobs().
+	H(catanomalydetectorcolumn.Id, catanomalydetectorcolumn.Dataprocessedrecords).
+	Do(context.Background())
+`,
+    );
+  });
+
+  it("converts an enum named after a Go keyword to go", async () => {
+    expect(
+      await convertRequests(
+        `PUT /_nodes/node-1/shutdown
+{"type":"restart","reason":"maintenance"}`,
+        "go",
+        {},
+      ),
+    ).toEqual(
+      `res, err := es.Shutdown.PutNode("node-1").
+	Request(&putnode.Request{
+		Type:   type_.Restart,
+		Reason: "maintenance",
+	}).
+	Do(context.Background())
+`,
+    );
+  });
+
+  it("sets a query param that is also a body field after the go body", async () => {
+    expect(
+      await convertRequests(
+        `POST my-index/_update_by_query?conflicts=proceed
+{"query":{"term":{"user.id":"kimchy"}}}`,
+        "go",
+        {},
+      ),
+    ).toEqual(
+      `res, err := es.UpdateByQuery("my-index").
+	Request(&updatebyquery.Request{
+		Query: &types.Query{
+			Term: map[string]types.TermQuery{
+				"user.id": types.TermQuery{Value: "kimchy"},
+			},
+		},
+	}).
+	Conflicts(conflicts.Proceed).
 	Do(context.Background())
 `,
     );
@@ -908,8 +1014,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Aggregations: map[string]types.Aggregations{
 			"my-first-agg-name": types.Aggregations{
@@ -924,6 +1028,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -940,8 +1046,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Knn: []types.KnnSearch{types.KnnSearch{
 			Field: "image-vector",
@@ -974,6 +1078,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		}},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -990,8 +1096,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Nested: &types.NestedQuery{
@@ -1027,6 +1131,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
@@ -1043,8 +1149,6 @@ PUT _logstash/pipeline/my-logstash-id
     ).toEqual(
       `res, err := es.Search().
 	Index("my-index-000001").
-	From(40).
-	Size(20).
 	Request(&search.Request{
 		Query: &types.Query{
 			Bool: &types.BoolQuery{
@@ -1063,6 +1167,8 @@ PUT _logstash/pipeline/my-logstash-id
 			},
 		},
 	}).
+	From(40).
+	Size(20).
 	Do(context.Background())
 `,
     );
