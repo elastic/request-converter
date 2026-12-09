@@ -55,10 +55,13 @@ func main() { examples[os.Args[1]]() }
   // The compiler stops after a few errors, so drop the failing files and retry.
   for (;;) {
     try {
-      await execAsync(`go build -o ${GO_BATCH_BINARY} ./batch`, {
-        cwd: GO_DIR,
-        maxBuffer: 64 * 1024 * 1024,
-      });
+      await execAsync(
+        `go build -ldflags="-s -w" -o ${GO_BATCH_BINARY} ./batch`,
+        {
+          cwd: GO_DIR,
+          maxBuffer: 64 * 1024 * 1024,
+        },
+      );
       return ids;
     } catch (err) {
       const output = String((err as { stderr?: string }).stderr ?? err);
