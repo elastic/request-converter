@@ -123,6 +123,7 @@ describe("convert", () => {
   // Go examples built into one binary, by id. Built before the tests, since
   // linking a program per example takes most of the Go run.
   let goBatch = new Set<string>();
+  const goScripts = new Map<string, string>();
   const goId = (i: number) => `example${i}`;
   // Java examples converted in one JVM, compiled with one javac and run by a
   // single JVM, since starting one per example is too slow.
@@ -143,19 +144,18 @@ describe("convert", () => {
   afterAll(() => javaRunner?.stop());
   beforeAll(async () => {
     if (process.env.ONLY_FORMAT && process.env.ONLY_FORMAT != "go") return;
-    const scripts = new Map<string, string>();
     for (const [i, { source }] of examples.entries()) {
       try {
         const code = await convertRequests(source, "go", {
           complete: true,
           elasticsearchUrl: "http://127.0.0.1:9876",
         });
-        scripts.set(goId(i), code as string);
+        goScripts.set(goId(i), code as string);
       } catch {
         // the test reports the conversion error
       }
     }
-    goBatch = await buildGoBatch(scripts);
+    goBatch = await buildGoBatch(goScripts);
   }, 30 * 60 * 1000);
 
   for (const [i, example] of examples.entries()) {
@@ -182,10 +182,12 @@ describe("convert", () => {
             if (!java?.code) throw new Error(java?.error ?? "not converted");
             code = java.code;
           } else {
-            code = (await convertRequests(source, format, {
-              complete: true,
-              elasticsearchUrl: "http://127.0.0.1:9876",
-            })) as string;
+            code =
+              (format == "go" && goScripts.get(goId(i))) ||
+              ((await convertRequests(source, format, {
+                complete: true,
+                elasticsearchUrl: "http://127.0.0.1:9876",
+              })) as string);
           }
 
           const ext = TEST_FORMATS[format];
