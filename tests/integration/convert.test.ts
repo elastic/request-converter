@@ -46,15 +46,30 @@ afterAll(async () => {
 const isPlainObject = (v: JSONValue): v is { [key: string]: JSONValue } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-// The path and query arguments of a request, without unset path params.
+// The path and query arguments of a request, without unset path params. A path
+// argument is keyed as `path:<name>`, unless the endpoint also takes it in the
+// query (`shared`), so that it only matches where the endpoint accepts it.
 function argsOf(
   params: Record<string, string | undefined> = {},
   query: Record<string, string> = {},
+  shared: Set<string> = new Set(),
 ): Record<string, string> {
   const args: Record<string, string> = {};
-  for (const [k, v] of Object.entries(params)) if (v !== undefined) args[k] = v;
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined) args[shared.has(k) ? k : `path:${k}`] = v;
+  }
   return { ...args, ...query };
 }
+
+// The arguments an endpoint takes both in its path and in its query string.
+function sharedArgs(req?: ParsedRequest): Set<string> {
+  const query = new Set((req?.request?.query ?? []).map((q) => q.name));
+  return new Set(
+    (req?.request?.path ?? []).map((p) => p.name).filter((n) => query.has(n)),
+  );
+}
+
+const isScalar = (v: JSONValue): boolean => v === null || typeof v !== "object";
 
 // The endpoint a captured request was routed to, and its arguments. Falls back
 // to the raw path when the method and path match no endpoint.
@@ -62,10 +77,11 @@ async function routeOf(
   method: string,
   path: string,
   query: Record<string, string>,
+  shared: Set<string>,
 ): Promise<{ api?: string; args: Record<string, string> } | string> {
   try {
     const parsed = await parseRequest(`${method} ${path}`);
-    return { api: parsed.api, args: argsOf(parsed.params, query) };
+    return { api: parsed.api, args: argsOf(parsed.params, query, shared) };
   } catch {
     return path;
   }
@@ -252,10 +268,12 @@ describe("convert", () => {
           // in the path instead of the query (/_cat/fielddata/body instead of
           // /_cat/fielddata?fields=body). Compare the endpoint and all of its
           // path and query arguments, rather than the exact path.
+          const shared = sharedArgs(parsedRequest);
           const captured = await routeOf(
             capturedRequest.method,
             capturedRequest.path,
             capturedRequest.query,
+            shared,
           );
           // A client may also move a body field to the URL (render_search_template
           // sends its `id` in the path): accept it when the value is the same and
@@ -263,20 +281,28 @@ describe("convert", () => {
           const expectedArgs = argsOf(
             parsedRequest?.params,
             parsedRequest?.query,
+            shared,
           );
           const expectedBody: JSONValue = structuredClone(
             parsedRequest?.body ?? {},
           );
           if (typeof captured === "object" && isPlainObject(expectedBody)) {
             for (const [k, v] of Object.entries(captured.args)) {
+              const name = k.replace(/^path:/, "");
+              const value = expectedBody[name];
+              // only a scalar or a list of scalars has a URL form
+              const urlValue =
+                value !== undefined &&
+                (isScalar(value) ||
+                  (Array.isArray(value) && value.every(isScalar)));
               if (
                 expectedArgs[k] === undefined &&
-                expectedBody[k] !== undefined &&
-                String(expectedBody[k]) === v &&
-                capturedRequest.body?.[k] === undefined
+                urlValue &&
+                String(value) === v &&
+                capturedRequest.body?.[name] === undefined
               ) {
                 expectedArgs[k] = v;
-                delete expectedBody[k];
+                delete expectedBody[name];
               }
             }
           }
