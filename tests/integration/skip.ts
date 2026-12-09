@@ -534,8 +534,8 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   SecurityGrantApiKeyRequestExample1: {
     reason:
-      "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
-    formats: ["go"],
+      "Go and Java clients send role_descriptors as an array, which Elasticsearch rejects (the bundled spec allows the array form)",
+    formats: ["go", "java"],
   },
 };
 
