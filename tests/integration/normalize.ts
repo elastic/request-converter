@@ -107,12 +107,14 @@ function expandIndexSettings(obj: { [key: string]: JSON }): {
   return out;
 }
 
-// Fields where Elasticsearch splits a comma-separated string into a list.
-const COMMA_LISTS = new Set(["index", "indices"]);
+// Fields where Elasticsearch splits a comma-separated string into a list: only
+// a body's top-level `indices` (snapshot create and restore), as `.indices`.
+const COMMA_LISTS = new Set([".indices"]);
 
-// `parentKey` is the key the value is under. Pass "settings" for a body that is
-// index settings as a whole, like put_settings'.
-export function normalize(value: JSON, parentKey = ""): JSON {
+// The key a value is under, and whether it is inside a role mapping's `rules`.
+// Pass "settings" for a body that is index settings as a whole, like
+// put_settings'.
+export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
   if (typeof value === "string") {
     if (COMMA_LISTS.has(parentKey) && value.includes(",")) {
       return value.split(",").map((v) => v.trim());
@@ -125,11 +127,10 @@ export function normalize(value: JSON, parentKey = ""): JSON {
         ? COERCED_FIELDS.has(parentKey)
           ? scalar(v)
           : v
-        : normalize(v, parentKey),
+        : normalize(v, parentKey, inRules),
     );
-    // A role mapping `field` rule takes one value or an array for each field.
-    const oneOrMany = ONE_OR_MANY.has(parentKey) || parentKey === "field";
-    return oneOrMany && items.length === 1 ? items[0] : items;
+    const name = parentKey.slice(parentKey.lastIndexOf(".") + 1);
+    return ONE_OR_MANY.has(name) && items.length === 1 ? items[0] : items;
   }
   if (!isObject(value)) return value;
 
@@ -162,10 +163,20 @@ export function normalize(value: JSON, parentKey = ""): JSON {
     ) {
       name = SOURCE_ALIASES[key];
     }
+    // A role mapping `field` rule takes one value or an array for each field.
+    if (
+      inRules &&
+      parentKey === "field" &&
+      Array.isArray(v) &&
+      v.length === 1
+    ) {
+      v = v[0];
+    }
     const path = `${parentKey}.${name}`;
     out[name] = normalize(
       v,
-      parentKey === "field" ? "field" : COERCED_FIELDS.has(path) ? path : name,
+      COERCED_FIELDS.has(path) || COMMA_LISTS.has(path) ? path : name,
+      inRules || (parentKey === "" && key === "rules"),
     );
   }
   return out;

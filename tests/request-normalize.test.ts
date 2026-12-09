@@ -61,6 +61,10 @@ describe("normalize", () => {
     expect(normalize({ index: ["a", "b"] })).not.toEqual(
       normalize({ index: "a" }),
     );
+    // only a body's top-level indices is a comma-separated list
+    expect(normalize({ doc: { index: "a,b" } })).not.toEqual(
+      normalize({ doc: { index: ["a", "b"] } }),
+    );
     // Elasticsearch splits an index string on commas, but not array items.
     expect(normalize({ indices: "a,b" })).toEqual(
       normalize({ indices: ["a", "b"] }),
@@ -76,6 +80,13 @@ describe("normalize", () => {
     ).toEqual(
       normalize({ rules: { any: [{ field: { "realm.name": "ldap1" } }] } }),
     );
+    // only directly inside a field of a role mapping's rules
+    expect(normalize({ field: { tags: ["red"] } })).not.toEqual(
+      normalize({ field: { tags: "red" } }),
+    );
+    expect(
+      normalize({ rules: { field: { groups: { tags: ["red"] } } } }),
+    ).not.toEqual(normalize({ rules: { field: { groups: { tags: "red" } } } }));
   });
 
   it("treats _source include and exclude as their plural aliases", () => {
