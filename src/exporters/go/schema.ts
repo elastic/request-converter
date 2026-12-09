@@ -140,13 +140,18 @@ export class TypeResolver {
     return typeName.namespace === "_builtins" && typeName.name === "boolean";
   }
 
-  numericGoKind(typeName: TypeName): "int" | "int64" | "float64" | undefined {
+  // The Go type go-es gives a spec number: `float` is float32, `double` is
+  // types.Float64.
+  numericGoKind(
+    typeName: TypeName,
+  ): "int" | "int64" | "float32" | "float64" | undefined {
     if (typeName.namespace === "_builtins" && typeName.name === "number") {
       return "int";
     }
     if (typeName.namespace !== "_types") return undefined;
     const n = typeName.name;
-    if (n === "float" || n === "double") return "float64";
+    if (n === "float") return "float32";
+    if (n === "double") return "float64";
     if (n === "long" || n === "ulong") return "int64";
     if (NUMERIC_TYPES.has(n)) return "int";
     return undefined;

@@ -161,6 +161,7 @@ export class GoValueRenderer {
           ctx.imports.addTypes();
           return "types.Float64";
         }
+        if (numKind === "float32") return "float32";
         if (numKind === "int64") return "int64";
         if (numKind === "int") return "int";
         if (ctx.resolver.isStringType(inst.type)) return "string";
@@ -214,6 +215,9 @@ export class GoValueRenderer {
       case "union_of": {
         const union = typeInfo as UnionOf;
         if (union.items.length === 0) return "interface{}";
+        // go-es types `T | null` as T (a pointer when it is a struct field).
+        const nonNull = this.nonNullItem(union);
+        if (nonNull) return this.goTypeString(nonNull, ctx);
         const classification = ctx.resolver.classifyUnion(union);
         if (classification === "integer_string") return "string";
         if (classification === "any") return "interface{}";
@@ -279,11 +283,13 @@ export class GoValueRenderer {
     const numKind = ctx.resolver.numericGoKind(typeInfo.type);
     if (numKind) {
       const optional = prop != undefined && !prop.required;
-      if (numKind === "float64") {
+      if (numKind === "float64" || numKind === "float32") {
         const n = this.toGoFloat(value);
         if (optional) {
           ctx.imports.addSome();
-          return `some.Float64(${n})`;
+          return numKind === "float32"
+            ? `some.Float32(${n})`
+            : `some.Float64(${n})`;
         }
         return String(n);
       }
@@ -517,6 +523,25 @@ export class GoValueRenderer {
     return `${prefix}types.${goName}{\n${lines.join("\n")}\n${ctx.indent()}}`;
   }
 
+  // The other member of a `T | null` union.
+  private nonNullItem(union: UnionOf): ValueOf | undefined {
+    const isNull = (i: ValueOf) =>
+      i.kind === "instance_of" &&
+      (i as InstanceOf).type.namespace === "_builtins" &&
+      (i as InstanceOf).type.name === "null";
+    const others = union.items.filter((i) => !isNull(i));
+    return others.length === 1 && others.length < union.items.length
+      ? others[0]
+      : undefined;
+  }
+
+  private zeroValue(goType: string): string {
+    if (goType === "string") return `""`;
+    if (goType === "bool") return "false";
+    if (/^(u?int\d*|float32|types\.Float64)$/.test(goType)) return "0";
+    return "nil";
+  }
+
   private renderDictionaryOf(
     value: unknown,
     typeInfo: DictionaryOf,
@@ -532,8 +557,17 @@ export class GoValueRenderer {
 
     const nested = ctx.nested();
     const entries: string[] = [];
+    // A `T | null` map value is a T in go-es, which can't hold null: a null
+    // becomes T's zero value, the closest request the Go client can send.
+    const nonNull =
+      typeInfo.value.kind === "union_of"
+        ? this.nonNullItem(typeInfo.value as UnionOf)
+        : undefined;
     for (const [k, v] of Object.entries(obj)) {
-      const renderedValue = this.renderGoValue(v, typeInfo.value, nested);
+      const renderedValue =
+        v === null && nonNull
+          ? this.zeroValue(this.goTypeString(nonNull, ctx))
+          : this.renderGoValue(v, typeInfo.value, nested);
       entries.push(
         `${nested.indent()}"${this.escapeGoString(k)}": ${renderedValue},`,
       );
