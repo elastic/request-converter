@@ -42,6 +42,15 @@ afterAll(async () => {
   await stopServer();
 });
 
+// APIs whose whole body is index settings, so the normalizer reads it as
+// settings and expands its `index.*` keys.
+const SETTINGS_BODIES = new Set([
+  "indices.put_settings",
+  "indices.put_data_stream_settings",
+]);
+const bodyKey = (req?: ParsedRequest): string =>
+  SETTINGS_BODIES.has(req?.api ?? "") ? "settings" : "";
+
 describe("convert", () => {
   const examples: Example[] = [];
   const schema = JSON.parse(readFileSync("src/schema.json", "utf-8")) as Model;
@@ -189,10 +198,16 @@ describe("convert", () => {
           // Bodies are compared in a canonical form, so equivalent forms that a
           // client may send (a shorthand expanded, a number as a string) match.
           expect(
-            { result: normalize(capturedRequest.body), source },
+            {
+              result: normalize(capturedRequest.body, bodyKey(parsedRequest)),
+              source,
+            },
             failureMessage,
           ).toEqual({
-            result: normalize(parsedRequest?.body ?? {}),
+            result: normalize(
+              parsedRequest?.body ?? {},
+              bodyKey(parsedRequest),
+            ),
             source,
           });
         },
