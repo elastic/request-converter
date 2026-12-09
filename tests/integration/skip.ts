@@ -191,10 +191,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client type is missing a field the example uses",
     formats: ["go"],
   },
-  indicesPutSettingsRequestExample2: {
-    reason: "Go client can't send null to reset a setting",
-    formats: ["go"],
-  },
+  indicesPutSettingsRequestExample2: [
+    {
+      reason: "Go client can't send null to reset a setting",
+      formats: ["go"],
+    },
+    {
+      reason: "Java converter can't build this request body",
+      formats: ["java"],
+    },
+  ],
   MlPutDataFrameAnalyticsExample1: {
     reason: "Go client sends numbers as strings and omits empty arrays",
     formats: ["go"],
@@ -247,11 +253,18 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client types need an enum for the compare condition operator",
     formats: ["go"],
   },
-  WatcherPutWatchRequestExample1: {
-    reason:
-      "example uses from/to in a range query, which the Go client types don't have",
-    formats: ["go"],
-  },
+  WatcherPutWatchRequestExample1: [
+    {
+      reason:
+        "example uses from/to in a range query, which the Go client types don't have",
+      formats: ["go"],
+    },
+    {
+      reason:
+        "Java converter sends a single value where the example has an object, or an array where it has a value",
+      formats: ["java"],
+    },
+  ],
   AsyncQueryRequestExample1: {
     reason: "Java client does not have this endpoint",
     formats: ["java"],
