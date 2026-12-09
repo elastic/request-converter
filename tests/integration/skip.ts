@@ -40,39 +40,18 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client does not have this endpoint yet",
     formats: ["python"],
   },
-  PostChatCompletionRequestExample3: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
-    {
-      reason:
-        "Go client sends empty file and image_url objects in each content item",
-      formats: ["go"],
-    },
-  ],
-  PostChatCompletionRequestExample4: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
-    {
-      reason:
-        "Go client sends empty file and image_url objects in each content item",
-      formats: ["go"],
-    },
-  ],
-  PostChatCompletionRequestExample5: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
-    {
-      reason:
-        "Go client sends empty file and image_url objects in each content item",
-      formats: ["go"],
-    },
-  ],
+  PostChatCompletionRequestExample3: {
+    reason: "client does not have this endpoint yet",
+    formats: ["python"],
+  },
+  PostChatCompletionRequestExample4: {
+    reason: "client does not have this endpoint yet",
+    formats: ["python"],
+  },
+  PostChatCompletionRequestExample5: {
+    reason: "client does not have this endpoint yet",
+    formats: ["python"],
+  },
   StreamInferenceRequestExample1: [
     {
       reason: "client does not implement streaming endpoints",
@@ -652,6 +631,24 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   WatcherPutWatchRequestExample1: {
     reason:
       "example uses a number in a match query and from/to in a range query",
+    formats: ["go"],
+  },
+  // Examples that exist only in the 9.6 schema.
+  KnnEvalRequestExample1: {
+    reason:
+      "Go exporter renders a float field as Float64 where go-es has float32",
+    formats: ["go"],
+  },
+  DecisionRequestExample1: {
+    reason: "Go exporter renders a string dictionary as map[string]interface{}",
+    formats: ["go"],
+  },
+  DocumentExtractionRequestExample2: {
+    reason: "Go client sends a single value as an array",
+    formats: ["go"],
+  },
+  QueryServiceAccountsRequestExample1: {
+    reason: "Go client sends the full form of a shorthand value",
     formats: ["go"],
   },
 };
