@@ -1,4 +1,4 @@
-import { normalize } from "./integration/normalize";
+import { normalize, normalizeArgs } from "./integration/normalize";
 
 describe("normalize", () => {
   it("collapses match and term query shorthands", () => {
@@ -134,5 +134,11 @@ describe("normalize", () => {
     expect(normalize({ metrics: { mse: {} } })).not.toEqual(
       normalize({ metrics: {} }),
     );
+  });
+
+  it("parses numeric and boolean URL arguments", () => {
+    expect(
+      normalizeArgs({ requests_per_second: "10.0", pretty: "true" }),
+    ).toEqual(normalizeArgs({ requests_per_second: "10", pretty: "true" }));
   });
 });

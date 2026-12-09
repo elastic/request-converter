@@ -183,3 +183,11 @@ export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
   }
   return out;
 }
+
+// URL arguments are untyped strings that Elasticsearch parses to the
+// parameter's type, so every numeric or boolean value is compared parsed.
+export function normalizeArgs(args: Record<string, string>): JSON {
+  return Object.fromEntries(
+    Object.entries(args).map(([k, v]) => [k, scalar(v)]),
+  );
+}

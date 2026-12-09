@@ -7,7 +7,7 @@ import { convertRequests } from "../../src/convert";
 import { parseRequest, ParsedRequest, JSONValue } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
-import { normalize } from "./normalize";
+import { normalize, normalizeArgs } from "./normalize";
 import { buildGoBatch, GO_BATCH_BINARY } from "./go-batch";
 import {
   compileJavaBatch,
@@ -333,13 +333,16 @@ describe("convert", () => {
             {
               result:
                 typeof captured === "object"
-                  ? { ...captured, args: normalize(captured.args) }
+                  ? { ...captured, args: normalizeArgs(captured.args) }
                   : captured,
               source,
             },
             failureMessage,
           ).toEqual({
-            result: { api: parsedRequest?.api, args: normalize(expectedArgs) },
+            result: {
+              api: parsedRequest?.api,
+              args: normalizeArgs(expectedArgs),
+            },
             source,
           });
           // Bodies are compared in a canonical form, so equivalent forms that a
