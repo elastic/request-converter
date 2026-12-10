@@ -19,6 +19,7 @@ const TEST_FORMATS: Record<string, string> = {
   curl: "sh",
   ruby: "rb",
   go: "go",
+  cli: "cli",
 };
 
 interface SchemaExample {
