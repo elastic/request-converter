@@ -2210,6 +2210,12 @@ describe("multi-line strings", () => {
     },
   );
 
+  it("keeps a go raw string's contents in a complete script", async () => {
+    expect(await convertRequests(esql, "go", { complete: true })).toContain(
+      "`\n    FROM library\n    | LIMIT 5\n  `",
+    );
+  });
+
   it("keeps an escaped string when a multi-line literal would need escaping", async () => {
     const quoted = esql.replace("LIMIT 5", "WHERE title == `x`");
     expect(await convertRequests(quoted, "javascript", {})).toContain(

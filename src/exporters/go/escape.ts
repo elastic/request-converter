@@ -40,3 +40,25 @@ export function escapeGoString(s: string): string {
 export function goStringLiteral(s: string): string {
   return isMultiline(s, ["`"]) ? `\`${s}\`` : `"${escapeGoString(s)}"`;
 }
+
+// Prefixes each line of generated Go with `prefix`, except the lines that
+// continue a raw string literal: their leading whitespace is part of the value.
+export function indentGo(code: string, prefix: string): string {
+  let quote = ""; // the delimiter of the literal being scanned, if any
+  let out = "";
+  let lineStart = true;
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i];
+    if (lineStart && ch !== "\n" && quote !== "`") out += prefix;
+    lineStart = ch === "\n";
+    out += ch;
+    if (quote === "") {
+      if (ch === '"' || ch === "`" || ch === "'") quote = ch;
+    } else if (ch === "\\" && quote !== "`") {
+      out += code[++i] ?? "";
+    } else if (ch === quote) {
+      quote = "";
+    }
+  }
+  return out;
+}
