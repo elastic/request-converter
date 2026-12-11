@@ -20,6 +20,7 @@ const TEST_FORMATS: Record<string, string> = {
   curl: "sh",
   ruby: "rb",
   go: "go",
+  cli: "cli",
 };
 
 interface SchemaExample {
@@ -87,7 +88,7 @@ describe("convert", () => {
       try {
         const code = await convertRequests(source, "go", {
           complete: true,
-          elasticsearchUrl: "http://127.0.0.1:9876",
+          elasticsearchUrl: "http://localhost:9876",
         });
         goScripts.set(goId(i), code as string);
       } catch {
