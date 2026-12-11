@@ -13,7 +13,7 @@ import {
   LiteralValue,
 } from "../../metamodel";
 import { RenderContext } from "./context";
-import { escapeGoString as goEscape } from "./escape";
+import { escapeGoString as goEscape, goStringLiteral } from "./escape";
 import {
   toPascalCase,
   resolveGoFieldName,
@@ -113,7 +113,7 @@ export class GoValueRenderer {
 
   renderLiteralValue(value: unknown, ctx: RenderContext): string {
     if (value === null) return "nil";
-    if (typeof value === "string") return `"${this.escapeGoString(value)}"`;
+    if (typeof value === "string") return goStringLiteral(value);
     if (typeof value === "number") return String(value);
     if (typeof value === "boolean") return String(value);
     if (Array.isArray(value)) {
@@ -296,13 +296,12 @@ export class GoValueRenderer {
     }
 
     if (ctx.resolver.isStringType(typeInfo.type)) {
-      const str =
-        typeof value === "string" ? this.escapeGoString(value) : String(value);
+      const str = goStringLiteral(String(value));
       if (prop && !prop.required) {
         ctx.imports.addSome();
-        return `some.String("${str}")`;
+        return `some.String(${str})`;
       }
-      return `"${str}"`;
+      return str;
     }
 
     // Resolve any alias first so a union alias (e.g. ExpandWildcards =
@@ -423,15 +422,12 @@ export class GoValueRenderer {
     const optional = prop != undefined && !prop.required;
     switch (name) {
       case "string": {
-        const str =
-          typeof value === "string"
-            ? this.escapeGoString(value)
-            : String(value);
+        const str = goStringLiteral(String(value));
         if (optional) {
           ctx.imports.addSome();
-          return `some.String("${str}")`;
+          return `some.String(${str})`;
         }
-        return `"${str}"`;
+        return str;
       }
       case "boolean":
         if (optional) {

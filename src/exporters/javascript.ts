@@ -6,8 +6,12 @@ import prettierTypeScript from "prettier/parser-typescript";
 import { FormatExporter, ConvertOptions } from "../convert";
 import { ParsedRequest } from "../parse";
 import "./templates";
+import { isMultiline, replaceJsonStrings } from "./multiline";
 
 const UNSUPPORTED_APIS = new RegExp("^_internal.*$");
+
+const jsString = (s: string) =>
+  isMultiline(s, ["`", "${"]) ? `\`${s}\`` : undefined;
 
 export class JavaScriptExporter implements FormatExporter {
   _template: Handlebars.TemplateDelegate;
@@ -46,7 +50,10 @@ export class JavaScriptExporter implements FormatExporter {
         // A path or query argument: the URL gives every value as a string, so
         // a digit-only one is rendered as the number the client expects.
         json: function (context) {
-          const val = JSON.stringify(context ?? null, null, 2);
+          const val = replaceJsonStrings(
+            JSON.stringify(context ?? null, null, 2),
+            jsString,
+          );
 
           // turn number strings into numbers
           if (val.match(/^"\d+"$/)) {
@@ -58,7 +65,10 @@ export class JavaScriptExporter implements FormatExporter {
         // A body value, written as the example has it: a string stays a
         // string, even when it holds only digits (ML `start`, for example).
         jsonBody: function (context) {
-          return JSON.stringify(context ?? null, null, 2);
+          return replaceJsonStrings(
+            JSON.stringify(context ?? null, null, 2),
+            jsString,
+          );
         },
 
         // custom conditional for requests without any arguments
