@@ -4,9 +4,16 @@ type SkippedTest = {
 };
 
 const skip: Record<string, SkippedTest | SkippedTest[]> = {
-  MultiTermVectorsRequestExample2: {
-    reason: "client sends query properties in the body",
-    formats: ["go"],
+  MultiTermVectorsRequestExample2: [
+    { reason: "client sends query properties in the body", formats: ["go"] },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
+  RenderSearchTemplateRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
   },
   PostChatCompletionRequestExample1: {
     reason: "client does not have this endpoint yet",
@@ -17,10 +24,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     formats: ["python"],
   },
   PostChatCompletionRequestExample3: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
+    { reason: "client does not have this endpoint yet", formats: ["python"] },
     {
       reason:
         "Go client sends empty file and image_url objects in each content item",
@@ -28,10 +32,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     },
   ],
   PostChatCompletionRequestExample4: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
+    { reason: "client does not have this endpoint yet", formats: ["python"] },
     {
       reason:
         "Go client sends empty file and image_url objects in each content item",
@@ -39,10 +40,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     },
   ],
   PostChatCompletionRequestExample5: [
-    {
-      reason: "client does not have this endpoint yet",
-      formats: ["python"],
-    },
+    { reason: "client does not have this endpoint yet", formats: ["python"] },
     {
       reason:
         "Go client sends empty file and image_url objects in each content item",
@@ -53,14 +51,52 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client does not implement streaming endpoints",
     formats: ["python"],
   },
+  MlGetBucketsExample1: [
+    {
+      reason:
+        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+      formats: ["javascript"],
+    },
+    { reason: "client converts string to a number", formats: ["cli"] },
+  ],
+  MlGetModelSnapshotsExample1: [
+    {
+      reason:
+        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+      formats: ["javascript"],
+    },
+    { reason: "client converts string to a number", formats: ["cli"] },
+  ],
+  MlGetOverallBucketsExample1: [
+    {
+      reason:
+        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+      formats: ["javascript"],
+    },
+    { reason: "client converts string to a number", formats: ["cli"] },
+  ],
+  MlGetRecordsExample1: [
+    {
+      reason:
+        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
+      formats: ["javascript"],
+    },
+    { reason: "client converts string to a number", formats: ["cli"] },
+  ],
   SamlServiceProviderMetadataRequestExample1: {
     reason: "client implements this endpoints as PUT, but example uses POST",
     formats: ["php", "ruby"],
   },
-  SnapshotRestoreRequestExample2: {
-    reason: "example passes invalid `indices` field in the body",
-    formats: ["python", "go"],
-  },
+  SnapshotRestoreRequestExample2: [
+    {
+      reason: "example passes invalid `indices` field in the body",
+      formats: ["python", "go"],
+    },
+    {
+      reason: "CLI converter cannot map request body to schema flags",
+      formats: ["cli"],
+    },
+  ],
   IndicesDeleteSampleConfigurationRequest1: {
     reason: "removed endpoint",
     formats: ["ruby", "go"],
@@ -85,9 +121,34 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "removed endpoint",
     formats: ["ruby", "javascript"],
   },
+  AsyncSearchSubmitRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  IndicesPutIndexTemplateRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  IndicesPutIndexTemplateRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
   MlEvaluateDataFrameRequestExample4: {
     reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
+  },
+  ReindexRequestExample3: {
+    reason:
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  SearchMvtRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  indicesPutTemplateRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
   },
   CancelReindexRequestExample1: {
     reason: "PHP does not currently include reindex endpoints",
@@ -121,6 +182,28 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client does not have this endpoint yet",
     formats: ["php"],
   },
+  SecurityGrantApiKeyRequestExample1: {
+    reason:
+      "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
+    formats: ["go"],
+  },
+  CreateFollowIndexRequestExample1: {
+    reason:
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  indicesSimulateTemplateRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  indicesPutTemplateRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  LogstashPutPipelineRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
   MlEvaluateDataFrameRequestExample1: {
     reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
@@ -129,10 +212,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
-  SecurityBulkUpdateApiKeysRequestExample2: {
-    reason: "Go client omits empty objects, which changes the request",
-    formats: ["go"],
-  },
+  SecurityBulkUpdateApiKeysRequestExample2: [
+    {
+      reason: "Go client omits empty objects, which changes the request",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI converter serializes string-or-array flag as JSON string",
+      formats: ["cli"],
+    },
+  ],
   UpdateApiKeyRequestExample2: {
     reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
@@ -179,10 +268,16 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "example uses a function_score shorthand the Go client types do not support",
     formats: ["go"],
   },
-  CatJobsRequestExample1: {
-    reason: "go-elasticsearch sends the h parameter as expand_wildcards",
-    formats: ["go"],
-  },
+  CatJobsRequestExample1: [
+    {
+      reason: "go-elasticsearch sends the h parameter as expand_wildcards",
+      formats: ["go"],
+    },
+    {
+      reason: "CLI schema rejects short column aliases in h parameter",
+      formats: ["cli"],
+    },
+  ],
   CatNodesRequestExample2: {
     reason: "go-elasticsearch sends the h parameter as expand_wildcards",
     formats: ["go"],
@@ -204,30 +299,108 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "example uses a number in a match query and from/to in a range query",
     formats: ["go"],
   },
-  MlGetBucketsExample1: {
-    reason:
-      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-    formats: ["javascript"],
+  DeleteAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
   },
-  MlGetModelSnapshotsExample1: {
-    reason:
-      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-    formats: ["javascript"],
+  GetAutoscalingCapacityRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
   },
-  MlGetOverallBucketsExample1: {
-    reason:
-      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-    formats: ["javascript"],
+  GetAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
   },
-  MlGetRecordsExample1: {
-    reason:
-      "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-    formats: ["javascript"],
+  PutAutoscalingPolicyRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
   },
-  SecurityGrantApiKeyRequestExample1: {
+  PutAutoscalingPolicyRequestExample2: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ConnectorUpdateLastSyncRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownDeleteNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownGetNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  ShutdownPutNodeRequestExample1: {
+    reason: "CLI does not support this endpoint",
+    formats: ["cli"],
+  },
+  PutLifecycleRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample2: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample3: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample4: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample5: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  SnapshotCreateRepositoryRequestExample6: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
+  },
+  indicesAnalyzeRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  MlPutDatafeedExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SecurityBulkUpdateApiKeysRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlAuthenticateRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlCompleteLogoutRequestExample1: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  SamlCompleteLogoutRequestExample2: {
+    reason: "CLI converter serializes string-or-array flag as JSON string",
+    formats: ["cli"],
+  },
+  DeleteByQueryRequestExample4: {
     reason:
-      "Go client sends role_descriptors as an array, which Elasticsearch rejects (the spec allows the array form)",
-    formats: ["go"],
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  UpdateByQueryRequestExample4: {
+    reason:
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
+  },
+  PutLlamaRequestExample3: {
+    reason:
+      "CLI schema requires underscore task_type instead of hyphenated path value",
+    formats: ["cli"],
   },
 };
 
