@@ -285,13 +285,9 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "Go client type is missing a field the example uses",
     formats: ["go"],
   },
-  IndicesPutSettingsRequestExample1: {
-    reason: "Go client setter for this parameter takes the body field's type",
-    formats: ["go"],
-  },
   indicesPutSettingsRequestExample2: [
     {
-      reason: "Go client setter for this parameter takes the body field's type",
+      reason: "Go client can't send null to reset a setting",
       formats: ["go"],
     },
     {
@@ -299,14 +295,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       formats: ["java"],
     },
   ],
-  indicesPutSettingsRequestExample3: {
-    reason: "Go client setter for this parameter takes the body field's type",
-    formats: ["go"],
-  },
-  MlDeleteExpiredDataExample1: {
-    reason: "Go client setter for this parameter takes the body field's type",
-    formats: ["go"],
-  },
   MlPutDataFrameAnalyticsExample1: {
     reason: "Go client sends numbers as strings and omits empty arrays",
     formats: ["go"],
@@ -366,7 +354,7 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   WatcherPutWatchRequestExample1: [
     {
       reason:
-        "example uses a number in a match query and from/to in a range query",
+        "example uses from/to in a range query, which the Go client types don't have",
       formats: ["go"],
     },
     {
