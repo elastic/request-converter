@@ -125,16 +125,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "CLI converter cannot map request body to schema flags",
     formats: ["cli"],
   },
-  ClearScrollRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  EnrichPutPolicyExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
   IndicesPutIndexTemplateRequestExample1: {
     reason: "CLI converter serializes string-or-array flag as JSON string",
     formats: ["cli"],
@@ -144,207 +134,17 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     formats: ["cli"],
   },
   MlEvaluateDataFrameRequestExample4: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
+    reason: "Go client omits empty objects, which changes the request",
     formats: ["go"],
   },
-  MlExplainDataFrameAnalyticsRequestExample1: {
+  ReindexRequestExample3: {
     reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  MlPreviewDataFrameAnalyticsExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  MlUpdateJobExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  MultiGetRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  PreviewTransformRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  PutTransformRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  PutTransformRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample10: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample12: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample13: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample2: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample3: [
-    {
-      reason:
-        "typed client canonicalizes request body (query shorthand, string/array coercion)",
-      formats: ["go"],
-    },
-    {
-      reason:
-        "CLI does not coerce numeric string for number-or-string union flag",
-      formats: ["cli"],
-    },
-  ],
-  ReindexRequestExample4: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample5: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample6: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample7: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  ReindexRequestExample9: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
+      "CLI does not coerce numeric string for number-or-string union flag",
+    formats: ["cli"],
   },
   SearchMvtRequestExample1: {
     reason: "CLI converter serializes string-or-array flag as JSON string",
     formats: ["cli"],
-  },
-  SecurityPutRoleMappingRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample3: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample4: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample5: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample6: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample7: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample8: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SecurityPutRoleMappingRequestExample9: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  SnapshotCreateRequestExample1: [
-    {
-      reason:
-        "typed client canonicalizes request body (query shorthand, string/array coercion)",
-      formats: ["go"],
-    },
-    {
-      reason: "CLI splits comma-separated indices into an array",
-      formats: ["cli"],
-    },
-  ],
-  SnapshotRestoreRequestExample1: [
-    {
-      reason:
-        "typed client canonicalizes request body (query shorthand, string/array coercion)",
-      formats: ["go"],
-    },
-    {
-      reason: "CLI splits comma-separated indices into an array",
-      formats: ["cli"],
-    },
-  ],
-  SynonymsPutRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  UpdateTransformRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample1: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample3: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample4: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample5: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample6: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  indicesAnalyzeRequestExample7: {
-    reason:
-      "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
   },
   indicesPutTemplateRequestExample2: {
     reason: "CLI converter serializes string-or-array flag as JSON string",

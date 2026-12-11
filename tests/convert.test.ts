@@ -789,6 +789,41 @@ PUT _logstash/pipeline/my-logstash-id
     );
   });
 
+  it("splits a comma-separated index string in a go body", async () => {
+    expect(
+      await convertRequests(
+        `PUT /_snapshot/my_repository/snapshot_2?wait_for_completion=true
+{"indices":"index_1,index_2"}`,
+        "go",
+        {},
+      ),
+    ).toContain(`Indices: []string{
+			"index_1",
+			"index_2",
+		},`);
+  });
+
+  it("keeps a comma string as one value where Elasticsearch doesn't split it in go", async () => {
+    const code = await convertRequests(
+      `PUT _index_template/t
+{"index_patterns":"a*,b*"}`,
+      "go",
+      {},
+    );
+    expect(code).toContain(`"a*,b*"`);
+    expect(code).not.toMatch(/"a\*",\s*"b\*"/);
+  });
+
+  it("splits a comma string in reindex source.index in go", async () => {
+    const code = await convertRequests(
+      `POST _reindex
+{"source":{"index":"a,b"},"dest":{"index":"c"}}`,
+      "go",
+      {},
+    );
+    expect(code).toMatch(/"a",\s*"b"/);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(
