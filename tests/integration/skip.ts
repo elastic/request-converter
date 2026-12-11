@@ -116,10 +116,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client implements this endpoints as PUT, but example uses POST",
     formats: ["php", "ruby"],
   },
-  SecurityInvalidateApiKeyRequestExample5: {
-    reason: "example passes boolean in string format",
-    formats: ["cli"],
-  },
   SnapshotRestoreRequestExample2: [
     {
       reason: "example passes invalid `indices` field in the body",
