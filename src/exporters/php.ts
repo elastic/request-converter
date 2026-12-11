@@ -4,6 +4,7 @@ import Handlebars from "handlebars";
 import { FormatExporter, ConvertOptions } from "../convert";
 import { ParsedRequest } from "../parse";
 import "./templates";
+import { isMultiline } from "./multiline";
 
 type jsontype =
   | number
@@ -86,10 +87,10 @@ export class PHPExporter implements FormatExporter {
     } else if (data === null || data === undefined) {
       return (startIndented ? indent : "") + "null";
     } else if (typeof data === "string") {
-      return (
-        (startIndented ? indent : "") +
-        JSON.stringify(data).replaceAll("${", "\\${")
-      );
+      const literal = isMultiline(data, ["'"])
+        ? `'${data}'`
+        : JSON.stringify(data).replaceAll("${", "\\${");
+      return (startIndented ? indent : "") + literal;
     } else if (Array.isArray(data)) {
       const elements =
         data.length === 0

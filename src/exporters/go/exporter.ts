@@ -10,7 +10,7 @@ import {
   TypeName,
 } from "../../metamodel";
 import { UNSUPPORTED_APIS } from "./constants";
-import { escapeGoString as goEscape } from "./escape";
+import { escapeGoString as goEscape, indentGo } from "./escape";
 import {
   apiToGoMethod,
   indent,
@@ -76,13 +76,7 @@ func main() {
 `;
       const footer = `}
 `;
-      output =
-        header +
-        output
-          .split("\n")
-          .map((line) => (line ? "    " + line : line))
-          .join("\n") +
-        footer;
+      output = header + indentGo(output, "    ") + footer;
     }
 
     return this.formatGo(output, options.complete === true);

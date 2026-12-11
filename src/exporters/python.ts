@@ -4,11 +4,15 @@ import Handlebars from "handlebars";
 import { FormatExporter, ConvertOptions } from "../convert";
 import { ParsedRequest } from "../parse";
 import "./templates";
+import { isMultiline, replaceJsonStrings } from "./multiline";
 
 // this regex should match the list of APIs that do not have specific handlers
 // in the Python client. APIs in this list are rendered with a perform_request()
 // call
 const UNSUPPORTED_APIS = new RegExp("^_internal.*$");
+
+const pyString = (s: string) =>
+  isMultiline(s, ['"""']) && !s.endsWith('"') ? `"""${s}"""` : undefined;
 
 const PYCONSTANTS: Record<string, string> = {
   true: "True",
@@ -57,7 +61,7 @@ export class PythonExporter implements FormatExporter {
               result = result.replaceAll(`${k},\n`, `${PYCONSTANTS[k]},\n`);
               result = result.replaceAll(`${k}\n`, `${PYCONSTANTS[k]}\n`);
             }
-            return result;
+            return replaceJsonStrings(result, pyString);
           } else if (PYCONSTANTS[lines[0]]) {
             return PYCONSTANTS[lines[0]];
           } else if (lines[0].startsWith('"') && lines[0].endsWith('"')) {
@@ -67,7 +71,7 @@ export class PythonExporter implements FormatExporter {
             if (PYCONSTANTS[s]) {
               return PYCONSTANTS[s];
             } else {
-              return lines[0];
+              return replaceJsonStrings(lines[0], pyString);
             }
           } else {
             return lines[0];
