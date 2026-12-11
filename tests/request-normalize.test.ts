@@ -78,6 +78,18 @@ describe("normalize", () => {
     );
   });
 
+  it("treats aggs and calendar interval aliases as equal", () => {
+    expect(
+      normalize({
+        aggs: { d: { date_histogram: { calendar_interval: "1d" } } },
+      }),
+    ).toEqual(
+      normalize({
+        aggregations: { d: { date_histogram: { calendar_interval: "day" } } },
+      }),
+    );
+  });
+
   it("keeps empty objects, which can change the request", () => {
     expect(normalize({ metrics: { mse: {} } })).not.toEqual(
       normalize({ metrics: {} }),

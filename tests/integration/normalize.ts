@@ -16,6 +16,17 @@ const TERM_QUERIES = new Set(["term", "prefix", "wildcard", "regexp", "fuzzy"]);
 // Fields that take one value or an array of values.
 const ONE_OR_MANY = new Set(["routing", "input"]);
 
+// `calendar_interval` units and their single-unit aliases.
+const CALENDAR_UNITS: Record<string, string> = {
+  "1m": "minute",
+  "1h": "hour",
+  "1d": "day",
+  "1w": "week",
+  "1M": "month",
+  "1q": "quarter",
+  "1y": "year",
+};
+
 const isObject = (v: JSON): v is { [key: string]: JSON } =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -111,8 +122,14 @@ export function normalize(value: JSON, parentKey = ""): JSON {
     if (parentKey === "properties" && isObject(v) && "properties" in v) {
       v = { type: "object", ...v };
     }
-    const path = `${parentKey}.${key}`;
-    out[key] = normalize(v, COERCED_FIELDS.has(path) ? path : key);
+    if (key === "calendar_interval" && typeof v === "string") {
+      v = CALENDAR_UNITS[v] ?? v;
+    }
+    // `aggs` is an alias of `aggregations`.
+    const name =
+      key === "aggs" && !("aggregations" in obj) ? "aggregations" : key;
+    const path = `${parentKey}.${name}`;
+    out[name] = normalize(v, COERCED_FIELDS.has(path) ? path : name);
   }
   return out;
 }

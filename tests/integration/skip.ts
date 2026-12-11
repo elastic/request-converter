@@ -5,44 +5,15 @@ type SkippedTest = {
 
 const skip: Record<string, SkippedTest | SkippedTest[]> = {
   MultiTermVectorsRequestExample2: [
-    {
-      reason: "client sends query properties in the body",
-      formats: ["python", "javascript", "go"],
-    },
+    { reason: "client sends query properties in the body", formats: ["go"] },
     {
       reason: "CLI converter cannot map request body to schema flags",
       formats: ["cli"],
     },
   ],
-  RenderSearchTemplateRequestExample1: [
-    {
-      reason: "client uses a different URL alternative",
-      formats: ["python", "javascript"],
-    },
-    {
-      reason: "CLI converter cannot map request body to schema flags",
-      formats: ["cli"],
-    },
-  ],
-  CatFielddataRequestExample1: {
-    reason: "client uses a different URL alternative",
-    formats: ["python", "javascript", "php", "ruby", "go", "cli"],
-  },
-  indicesPutAliasRequestExample1: {
-    reason: "client uses a different URL alternative",
-    formats: ["ruby", "cli"],
-  },
-  indicesPutAliasRequestExample2: {
-    reason: "client uses a different URL alternative",
-    formats: ["ruby", "cli"],
-  },
-  indicesPutAliasRequestExample3: {
-    reason: "client uses a different URL alternative",
-    formats: ["ruby", "cli"],
-  },
-  IndicesDeleteAliasExample1: {
-    reason: "client uses a different URL alternative",
-    formats: ["ruby", "cli"],
+  RenderSearchTemplateRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
   },
   PostChatCompletionRequestExample1: {
     reason: "client does not have this endpoint yet",
@@ -150,17 +121,10 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "removed endpoint",
     formats: ["ruby", "javascript"],
   },
-  AsyncSearchGetRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
+  AsyncSearchSubmitRequestExample1: {
+    reason: "CLI converter cannot map request body to schema flags",
+    formats: ["cli"],
   },
-  AsyncSearchSubmitRequestExample1: [
-    { reason: "typed client adds typed_keys parameter", formats: ["go"] },
-    {
-      reason: "CLI converter cannot map request body to schema flags",
-      formats: ["cli"],
-    },
-  ],
   ClearScrollRequestExample1: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
@@ -199,17 +163,9 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  MsearchRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
   MultiGetRequestExample2: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  MultiSearchTemplateRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
     formats: ["go"],
   },
   PreviewTransformRequestExample1: {
@@ -225,14 +181,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   PutTransformRequestExample2: {
     reason:
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
-    formats: ["go"],
-  },
-  QueryApiKeysRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
-  QueryApiKeysRequestExample3: {
-    reason: "typed client adds typed_keys parameter",
     formats: ["go"],
   },
   ReindexRequestExample10: {
@@ -292,33 +240,9 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
       "typed client canonicalizes request body (query shorthand, string/array coercion)",
     formats: ["go"],
   },
-  RollupSearchRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
-  SearchApplicationsSearchRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
   SearchMvtRequestExample1: {
     reason: "CLI converter serializes string-or-array flag as JSON string",
     formats: ["cli"],
-  },
-  SearchRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
-  SearchRequestExample2: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
-  SearchRequestExample3: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
-  },
-  SearchTemplateRequestExample1: {
-    reason: "typed client adds typed_keys parameter",
-    formats: ["go"],
   },
   SecurityPutRoleMappingRequestExample1: {
     reason:
@@ -564,10 +488,6 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
   },
   CatPluginsRequestExample1: {
     reason: "go-elasticsearch sends the h parameter as expand_wildcards",
-    formats: ["go"],
-  },
-  QueryApiKeysRequestExample2: {
-    reason: "Go client always sends typed_keys",
     formats: ["go"],
   },
   WatcherExecuteRequestExample3: {
