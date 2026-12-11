@@ -789,6 +789,18 @@ PUT _logstash/pipeline/my-logstash-id
     );
   });
 
+  it("keeps a digit-only body string as a string in javascript", async () => {
+    const code = await convertRequests(
+      `GET _ml/anomaly_detectors/low_request_rate/results/buckets?from=0
+{"anomaly_score":80,"start":"1454530200001"}`,
+      "javascript",
+      {},
+    );
+    expect(code).toContain(`start: "1454530200001"`);
+    // a query argument still becomes a number
+    expect(code).toContain(`from: 0`);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(

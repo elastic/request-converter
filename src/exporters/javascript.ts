@@ -43,6 +43,8 @@ export class JavaScriptExporter implements FormatExporter {
   get helpers(): Record<string, Handlebars.HelperDelegate> {
     if (!this._helpers) {
       this._helpers = {
+        // A path or query argument: the URL gives every value as a string, so
+        // a digit-only one is rendered as the number the client expects.
         json: function (context) {
           const val = JSON.stringify(context ?? null, null, 2);
 
@@ -51,6 +53,12 @@ export class JavaScriptExporter implements FormatExporter {
             return parseInt(val.replaceAll('"', ""), 10);
           }
           return val;
+        },
+
+        // A body value, written as the example has it: a string stays a
+        // string, even when it holds only digits (ML `start`, for example).
+        jsonBody: function (context) {
+          return JSON.stringify(context ?? null, null, 2);
         },
 
         // custom conditional for requests without any arguments
