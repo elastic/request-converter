@@ -2187,3 +2187,33 @@ response1 = client.search(
     });
   });
 });
+
+describe("multi-line strings", () => {
+  const esql = `POST /_query
+{
+  "query": """
+    FROM library
+    | LIMIT 5
+  """
+}`;
+
+  it.each([
+    ["python", 'query="""\n    FROM library\n    | LIMIT 5\n  """,'],
+    ["javascript", "query: `\n    FROM library\n    | LIMIT 5\n  `,"],
+    ["ruby", "\"query\": '\n    FROM library\n    | LIMIT 5\n  '"],
+    ["php", "\"query\" => '\n    FROM library\n    | LIMIT 5\n  ',"],
+    ["go", "Query: `\n    FROM library\n    | LIMIT 5\n  `,"],
+  ])(
+    "prints a multi-line string as a %s multi-line literal",
+    async (format, literal) => {
+      expect(await convertRequests(esql, format, {})).toContain(literal);
+    },
+  );
+
+  it("keeps an escaped string when a multi-line literal would need escaping", async () => {
+    const quoted = esql.replace("LIMIT 5", "WHERE title == `x`");
+    expect(await convertRequests(quoted, "javascript", {})).toContain(
+      '"\\n    FROM library\\n    | WHERE title == `x`\\n  "',
+    );
+  });
+});

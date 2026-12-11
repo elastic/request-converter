@@ -1,3 +1,5 @@
+import { isMultiline } from "../multiline";
+
 // Escape a string for use inside a Go interpreted (double-quoted) string literal.
 // Handles the common escapes plus any remaining control character via \xNN so the
 // generated source always compiles.
@@ -31,4 +33,10 @@ export function escapeGoString(s: string): string {
     }
   }
   return out;
+}
+
+// A Go string literal for s: a raw (backtick) literal when s spans lines and
+// needs no escaping, otherwise an interpreted (double-quoted) one.
+export function goStringLiteral(s: string): string {
+  return isMultiline(s, ["`"]) ? `\`${s}\`` : `"${escapeGoString(s)}"`;
 }
