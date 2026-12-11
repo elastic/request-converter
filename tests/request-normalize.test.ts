@@ -1,4 +1,4 @@
-import { normalize } from "./integration/normalize";
+import { normalize, normalizeArgs } from "./integration/normalize";
 
 describe("normalize", () => {
   it("collapses match and term query shorthands", () => {
@@ -96,6 +96,12 @@ describe("normalize", () => {
     ).not.toEqual(normalize({ rules: { field: { groups: { tags: "red" } } } }));
   });
 
+  it("treats a _source list as its includes", () => {
+    expect(normalize({ _source: ["a", "b"] })).toEqual(
+      normalize({ _source: { includes: ["a", "b"] } }),
+    );
+  });
+
   it("treats _source include and exclude as their plural aliases", () => {
     expect(normalize({ _source: { include: ["a"], exclude: ["b"] } })).toEqual(
       normalize({ _source: { includes: ["a"], excludes: ["b"] } }),
@@ -135,5 +141,11 @@ describe("normalize", () => {
     expect(normalize({ metrics: { mse: {} } })).not.toEqual(
       normalize({ metrics: {} }),
     );
+  });
+
+  it("parses numeric and boolean URL arguments", () => {
+    expect(
+      normalizeArgs({ requests_per_second: "10.0", pretty: "true" }),
+    ).toEqual(normalizeArgs({ requests_per_second: "10", pretty: "true" }));
   });
 });

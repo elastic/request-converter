@@ -147,6 +147,8 @@ export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
       const keys = Object.keys(v);
       if (keys.length === 1 && keys[0] === "source") v = v.source;
     }
+    // A `_source` list is the same filter as `{"includes": [...]}`.
+    if (key === "_source" && Array.isArray(v)) v = { includes: v };
     // A mapped field with sub-properties is an object field by default.
     if (parentKey === "properties" && isObject(v) && "properties" in v) {
       v = { type: "object", ...v };
@@ -181,4 +183,12 @@ export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
     );
   }
   return out;
+}
+
+// URL arguments are untyped strings that Elasticsearch parses to the
+// parameter's type, so every numeric or boolean value is compared parsed.
+export function normalizeArgs(args: Record<string, string>): JSON {
+  return Object.fromEntries(
+    Object.entries(args).map(([k, v]) => [k, scalar(v)]),
+  );
 }

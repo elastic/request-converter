@@ -50,14 +50,28 @@ const server = http.createServer((req, res) => {
     req.on("data", (chunk) => body.push(chunk));
     req.on("end", () => {
       if (capturedRequest) {
-        const fullBody = body.length > 0 ? body.join() : "{}";
-        if ((req.headers["content-type"] ?? "").includes("ndjson")) {
-          capturedRequest.body = fullBody
+        const fullBody = body.length > 0 ? body.join("") : "{}";
+        const ndjson = () =>
+          fullBody
             .trim()
             .split("\n")
             .map((line) => JSON.parse(line));
-        } else {
-          capturedRequest.body = JSON.parse(fullBody);
+        try {
+          // The Java client sends bulk NDJSON as application/vnd.elasticsearch+json,
+          // so a body that isn't one JSON value is read as NDJSON too.
+          // shortcut: a one-line NDJSON body sent as JSON is read as an object, not a list
+          if ((req.headers["content-type"] ?? "").includes("ndjson")) {
+            capturedRequest.body = ndjson();
+          } else {
+            try {
+              capturedRequest.body = JSON.parse(fullBody);
+            } catch {
+              capturedRequest.body = ndjson();
+            }
+          }
+        } catch (err) {
+          // Answer anyway, so a client never waits for a reply that won't come.
+          capturedRequest.body = `unparseable body: ${err}`;
         }
       }
       res.end("{}");
