@@ -2216,10 +2216,28 @@ describe("multi-line strings", () => {
     );
   });
 
-  it("keeps an escaped string when a multi-line literal would need escaping", async () => {
-    const quoted = esql.replace("LIMIT 5", "WHERE title == `x`");
-    expect(await convertRequests(quoted, "javascript", {})).toContain(
-      '"\\n    FROM library\\n    | WHERE title == `x`\\n  "',
-    );
-  });
+  const formats = ["python", "javascript", "ruby", "php", "go"];
+  it.each([
+    ...formats.map((f) => [
+      f,
+      "a backslash",
+      'FROM library\n| WHERE a LIKE "x\\\\d" | LIMIT 5',
+    ]),
+    ...formats.map((f) => [f, "a tab", "FROM library\n|\tLIMIT 5"]),
+    ["python", 'a """', 'FROM library\n| WHERE a == """x""" | LIMIT 5'],
+    ["python", 'a trailing "', 'FROM library\n| WHERE a == "x"'],
+    ["javascript", "a backtick", "FROM library\n| WHERE `a` == 1"],
+    ["javascript", "a ${", 'FROM library\n| WHERE a == "${x}"'],
+    ["ruby", "a '", "FROM library\n| WHERE a == 'x' | LIMIT 5"],
+    ["php", "a '", "FROM library\n| WHERE a == 'x' | LIMIT 5"],
+    ["go", "a backtick", "FROM library\n| WHERE `a` == 1"],
+  ])(
+    "keeps an escaped %s string when the value has %s",
+    async (format, _, query) => {
+      const request = `POST /_query\n${JSON.stringify({ query })}`;
+      const code = await convertRequests(request, format, {});
+      expect(code).not.toContain("FROM library\n|");
+      expect(code).toContain("FROM library\\n|");
+    },
+  );
 });
