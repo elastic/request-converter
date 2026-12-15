@@ -67,7 +67,7 @@ const server = http.createServer((req, res) => {
 
 export async function startServer(): Promise<void> {
   return new Promise<void>((resolve) => {
-    server.listen(9876, "localhost", () => resolve());
+    server.listen(9876, "127.0.0.1", () => resolve());
   });
 }
 
