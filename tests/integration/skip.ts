@@ -80,38 +80,22 @@ const skip: Record<string, SkippedTest | SkippedTest[]> = {
     reason: "client does not implement streaming endpoints",
     formats: ["python"],
   },
-  MlGetBucketsExample1: [
-    {
-      reason:
-        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-      formats: ["javascript"],
-    },
-    { reason: "client converts string to a number", formats: ["cli"] },
-  ],
-  MlGetModelSnapshotsExample1: [
-    {
-      reason:
-        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-      formats: ["javascript"],
-    },
-    { reason: "client converts string to a number", formats: ["cli"] },
-  ],
-  MlGetOverallBucketsExample1: [
-    {
-      reason:
-        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-      formats: ["javascript"],
-    },
-    { reason: "client converts string to a number", formats: ["cli"] },
-  ],
-  MlGetRecordsExample1: [
-    {
-      reason:
-        "JavaScript exporter sends a digit-only string as a number, which Elasticsearch rejects for this field",
-      formats: ["javascript"],
-    },
-    { reason: "client converts string to a number", formats: ["cli"] },
-  ],
+  MlGetBucketsExample1: {
+    reason: "client converts string to a number",
+    formats: ["cli"],
+  },
+  MlGetModelSnapshotsExample1: {
+    reason: "client converts string to a number",
+    formats: ["cli"],
+  },
+  MlGetOverallBucketsExample1: {
+    reason: "client converts string to a number",
+    formats: ["cli"],
+  },
+  MlGetRecordsExample1: {
+    reason: "client converts string to a number",
+    formats: ["cli"],
+  },
   SamlServiceProviderMetadataRequestExample1: {
     reason: "client implements this endpoints as PUT, but example uses POST",
     formats: ["php", "ruby"],
