@@ -7,6 +7,7 @@ import { convertRequests } from "../../src/convert";
 import { parseRequest, ParsedRequest } from "../../src/parse";
 import { startServer, stopServer } from "./testserver";
 import { shouldBeSkipped } from "./skip";
+import { normalize } from "./normalize";
 import { buildGoBatch, GO_BATCH_BINARY } from "./go-batch";
 import { Model } from "../../src/metamodel";
 
@@ -42,6 +43,15 @@ afterAll(async () => {
   // stop the testing web server
   await stopServer();
 });
+
+// APIs whose whole body is index settings, so the normalizer reads it as
+// settings and expands its `index.*` keys.
+const SETTINGS_BODIES = new Set([
+  "indices.put_settings",
+  "indices.put_data_stream_settings",
+]);
+const bodyKey = (req?: ParsedRequest): string =>
+  SETTINGS_BODIES.has(req?.api ?? "") ? "settings" : "";
 
 describe("convert", () => {
   const examples: Example[] = [];
@@ -215,11 +225,19 @@ describe("convert", () => {
             result: parsedRequest?.query ?? {},
             source,
           });
+          // Bodies are compared in a canonical form, so equivalent forms that a
+          // client may send (a shorthand expanded, a number as a string) match.
           expect(
-            { result: capturedRequest.body, source },
+            {
+              result: normalize(capturedRequest.body, bodyKey(parsedRequest)),
+              source,
+            },
             failureMessage,
           ).toEqual({
-            result: parsedRequest?.body ?? {},
+            result: normalize(
+              parsedRequest?.body ?? {},
+              bodyKey(parsedRequest),
+            ),
             source,
           });
         },
