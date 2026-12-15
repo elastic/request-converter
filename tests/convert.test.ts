@@ -789,6 +789,18 @@ PUT _logstash/pipeline/my-logstash-id
     );
   });
 
+  it("renders float fields as float32 and double fields as Float64 in go", async () => {
+    const code = await convertRequests(
+      `GET /i/_search
+{"knn":{"field":"v","query_vector":[1,2],"k":5,"similarity":0.5,"boost":1.2}}`,
+      "go",
+      {},
+    );
+    expect(code).toMatch(/Similarity:\s+some\.Float32\(0\.5\)/);
+    expect(code).toMatch(/Boost:\s+some\.Float32\(1\.2\)/);
+    expect(code).not.toContain(`some.Float64`);
+  });
+
   it("keeps a digit-only body string as a string in javascript", async () => {
     const code = await convertRequests(
       `GET _ml/anomaly_detectors/low_request_rate/results/buckets?from=0
@@ -1061,7 +1073,7 @@ PUT _logstash/pipeline/my-logstash-id
 	Request(&search.Request{
 		Knn: []types.KnnSearch{types.KnnSearch{
 			Field: "image-vector",
-			QueryVector: []types.Float64{
+			QueryVector: []float32{
 				0.1,
 				-2,
 			},
