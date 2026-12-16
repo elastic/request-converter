@@ -64,6 +64,22 @@ jobs:
   bump:
     runs-on: ubuntu-latest
     steps:
+      # npm publish returns before the version can be installed, and the spec CI
+      # runs `npm install` as soon as the bump PRs are opened.
+      - name: Wait for the published version to be installable
+        if: format('{0}', inputs.dry-run) != 'true'
+        env:
+          PKG: ${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          for _ in $(seq 1 30); do
+            if npm view "$PKG@$VERSION" version --prefer-online >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::$PKG@$VERSION is still not available on npm after 10 minutes"
+          exit 1
       - name: Fetch ephemeral GitHub token
         id: fetch-token
         uses: elastic/ci-gh-actions/fetch-github-token@2feb1c6f5086cf8e06f61ef35e275abed3456f7b # v1.5.3
@@ -158,6 +174,12 @@ jobs:
                   ].join('\n')
                 });
                 core.info(`Opened PR: ${pr.data.html_url}`);
+                // The spec requires a backport label on PRs to main, and a pin bump is branch-specific
+                if (target === 'main') {
+                  await github.rest.issues.addLabels({
+                    owner, repo, issue_number: pr.data.number, labels: ['skip-backport']
+                  });
+                }
               } catch (e) {
                 core.error(`Failed for target ${target}: ${e.message}`);
               }
