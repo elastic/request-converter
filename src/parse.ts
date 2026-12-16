@@ -119,8 +119,8 @@ export function splitSource(source: string): string[] {
 // parse a single console command
 function parseCommand(source: string, options: ParseOptions) {
   source = source
-    // removes comments tags, such as `<1>`
-    .replace(/<([\S\s])>/g, "")
+    // removes the callouts of the documentation, such as `<1>`
+    .replace(/^.*$/gm, removeCallouts)
     // removes comments, such as `// optional`
     .replace(/\s*\/\/\s.+/g, "")
     // trimp whitespace
@@ -218,6 +218,32 @@ function parseCommand(source: string, options: ParseOptions) {
   }
 
   return data;
+
+  // A callout is what docs-builder, which builds the Elasticsearch
+  // documentation, reads as one: a number in angle brackets after whitespace,
+  // as the last text of a line that holds code before it. A tag anywhere
+  // else, such as `<b>` or `<1>` in a JSON string, belongs to the request.
+  // The expression accepts the same lines as CallOutParser.CallOutNumber of
+  // elastic/docs-builder, `^.+\S+.*?\s<\d+>$`. That literal form backtracks
+  // in cubic time in V8 on a long line without whitespace, and Kibana runs
+  // this parser in its server on the text of a user.
+  function removeCallouts(line: string) {
+    if (!/^.\s*\S.*\s<\d+>$/.test(line)) {
+      return line;
+    }
+    // words at the even indexes, the whitespace between them at the odd ones
+    const words = line.split(/(\s+)/);
+    let last = words.length - 1;
+    while (/^<\d+>$/.test(words[last])) {
+      last -= 2;
+    }
+    // a comment marker before the callouts, as in `{ // <1>`, is there for
+    // them alone
+    if (words[last] == "//" || words[last] == "#") {
+      last -= 2;
+    }
+    return words.slice(0, last + 2).join("");
+  }
 
   // some commands have three double quotes `"""` in the body
   // this utility removes them and makes the string a valid json

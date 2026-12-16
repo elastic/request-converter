@@ -246,6 +246,57 @@ POST\n_ml/anomaly_detectors/it_ops_new_logs/model_snapshots/1491852978/_update\n
     expect(req.body).toMatchObject({ foo: '{"bar": "baz"}' });
   });
 
+  it("keeps a tag inside a JSON string", async () => {
+    const req = await parseRequest(`GET /_analyze
+{
+  "tokenizer" : "keyword",
+  "filter" : ["lowercase"],
+  "char_filter" : ["html_strip"],
+  "text" : "this is a <b>test</b>"
+}`);
+    expect(req.body).toMatchObject({ text: "this is a <b>test</b>" });
+  });
+
+  it("keeps a numbered tag that is not at the end of a line", async () => {
+    const req = await parseRequest(`POST /my-index/_doc
+{
+  "message": "press <1> to continue", <1>
+  "level": "info"
+}`);
+    expect(req.body).toEqual({
+      message: "press <1> to continue",
+      level: "info",
+    });
+  });
+
+  it.each([
+    {
+      form: "after a // marker",
+      source: 'PUT /my-index/_doc/1\n{ // <1>\n  "region": "US"\n}',
+      body: { region: "US" },
+    },
+    {
+      form: "after a # marker",
+      source:
+        'PUT /my-index/_doc/1\n{\n  "region": "US", # <1>\n  "age": 30\n}',
+      body: { region: "US", age: 30 },
+    },
+    {
+      form: "before another callout",
+      source:
+        'PUT /my-index/_doc/1\n{\n  "region": "US", <1> <2>\n  "age": 30\n}',
+      body: { region: "US", age: 30 },
+    },
+    {
+      form: "of two digits",
+      source: 'PUT /my-index/_doc/1\n{\n  "age": 30 <10>\n}',
+      body: { age: 30 },
+    },
+  ])("removes a callout $form", async ({ source, body }) => {
+    const req = await parseRequest(source);
+    expect(req.body).toEqual(body);
+  });
+
   it("errors with unknown URLs", async () => {
     expect(
       async () => await parseRequest(`GET /my-index/invalid`),
