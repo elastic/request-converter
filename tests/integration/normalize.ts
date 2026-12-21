@@ -14,7 +14,21 @@ const MATCH_QUERIES = new Set([
 // Queries whose `{"field": {"value": x}}` form has the shorthand `{"field": x}`.
 const TERM_QUERIES = new Set(["term", "prefix", "wildcard", "regexp", "fuzzy"]);
 // Fields that take one value or an array of values.
-const ONE_OR_MANY = new Set(["routing", "input"]);
+const ONE_OR_MANY = new Set([
+  "routing",
+  "input",
+  "scroll_id",
+  "index",
+  "indices",
+  "text",
+  "detectors",
+  "synonyms_set",
+]);
+// `_source` filter keys and their aliases.
+const SOURCE_ALIASES: Record<string, string> = {
+  include: "includes",
+  exclude: "excludes",
+};
 
 // `calendar_interval` units and their single-unit aliases.
 const CALENDAR_UNITS: Record<string, string> = {
@@ -94,15 +108,30 @@ function expandIndexSettings(obj: { [key: string]: JSON }): {
   return out;
 }
 
-// `parentKey` is the key the value is under. Pass "settings" for a body that is
-// index settings as a whole, like put_settings'.
-export function normalize(value: JSON, parentKey = ""): JSON {
+// Fields where Elasticsearch splits a comma-separated string into a list: only
+// a body's top-level `indices` (snapshot create and restore), as `.indices`.
+const COMMA_LISTS = new Set([".indices"]);
+
+// The key a value is under, and whether it is inside a role mapping's `rules`.
+// Pass "settings" for a body that is index settings as a whole, like
+// put_settings'.
+export function normalize(value: JSON, parentKey = "", inRules = false): JSON {
   if (typeof value === "string") {
+    if (COMMA_LISTS.has(parentKey) && value.includes(",")) {
+      return value.split(",").map((v) => v.trim());
+    }
     return COERCED_FIELDS.has(parentKey) ? scalar(value) : value;
   }
   if (Array.isArray(value)) {
-    const items = value.map((v) => normalize(v, parentKey));
-    return ONE_OR_MANY.has(parentKey) && items.length === 1 ? items[0] : items;
+    const items = value.map((v) =>
+      typeof v === "string"
+        ? COERCED_FIELDS.has(parentKey)
+          ? scalar(v)
+          : v
+        : normalize(v, parentKey, inRules),
+    );
+    const name = parentKey.slice(parentKey.lastIndexOf(".") + 1);
+    return ONE_OR_MANY.has(name) && items.length === 1 ? items[0] : items;
   }
   if (!isObject(value)) return value;
 
@@ -126,10 +155,30 @@ export function normalize(value: JSON, parentKey = ""): JSON {
       v = CALENDAR_UNITS[v] ?? v;
     }
     // `aggs` is an alias of `aggregations`.
-    const name =
+    let name =
       key === "aggs" && !("aggregations" in obj) ? "aggregations" : key;
+    if (
+      parentKey === "_source" &&
+      SOURCE_ALIASES[key] &&
+      !(SOURCE_ALIASES[key] in obj)
+    ) {
+      name = SOURCE_ALIASES[key];
+    }
+    // A role mapping `field` rule takes one value or an array for each field.
+    if (
+      inRules &&
+      parentKey === "field" &&
+      Array.isArray(v) &&
+      v.length === 1
+    ) {
+      v = v[0];
+    }
     const path = `${parentKey}.${name}`;
-    out[name] = normalize(v, COERCED_FIELDS.has(path) ? path : name);
+    out[name] = normalize(
+      v,
+      COERCED_FIELDS.has(path) || COMMA_LISTS.has(path) ? path : name,
+      inRules || (parentKey === "" && key === "rules"),
+    );
   }
   return out;
 }
