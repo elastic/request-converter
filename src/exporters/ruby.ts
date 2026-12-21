@@ -4,6 +4,10 @@ import Handlebars from "handlebars";
 import { FormatExporter, ConvertOptions } from "../convert";
 import { ParsedRequest } from "../parse";
 import "./templates";
+import { isMultiline, replaceJsonStrings } from "./multiline";
+
+const rubyString = (s: string) =>
+  isMultiline(s, ["'"]) ? `'${s}'` : undefined;
 
 const RUBYCONSTANTS: Record<string, string> = { null: "nil" };
 
@@ -65,7 +69,7 @@ export class RubyExporter implements FormatExporter {
               result = result.replaceAll(`${k},\n`, `${RUBYCONSTANTS[k]},\n`);
               result = result.replaceAll(`${k}\n`, `${RUBYCONSTANTS[k]}\n`);
             }
-            return result;
+            return replaceJsonStrings(result, rubyString);
           } else if (RUBYCONSTANTS[lines[0]]) {
             return RUBYCONSTANTS[lines[0]];
           } else if (lines[0].startsWith('"') && lines[0].endsWith('"')) {
@@ -75,7 +79,7 @@ export class RubyExporter implements FormatExporter {
             if (RUBYCONSTANTS[s]) {
               return RUBYCONSTANTS[s];
             } else {
-              return lines[0];
+              return replaceJsonStrings(lines[0], rubyString);
             }
           } else {
             return lines[0];
