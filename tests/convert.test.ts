@@ -857,6 +857,18 @@ PUT _logstash/pipeline/my-logstash-id
     expect(code).toMatch(/"a",\s*"b"/);
   });
 
+  it("keeps a digit-only body string as a string in javascript", async () => {
+    const code = await convertRequests(
+      `GET _ml/anomaly_detectors/low_request_rate/results/buckets?from=0
+{"anomaly_score":80,"start":"1454530200001"}`,
+      "javascript",
+      {},
+    );
+    expect(code).toContain(`start: "1454530200001"`);
+    // a query argument still becomes a number
+    expect(code).toContain(`from: 0`);
+  });
+
   it("converts an enum named after a Go keyword to go", async () => {
     expect(
       await convertRequests(
@@ -2242,4 +2254,58 @@ response1 = client.search(
       ).toEqual("search,info");
     });
   });
+});
+
+describe("multi-line strings", () => {
+  const esql = `POST /_query
+{
+  "query": """
+    FROM library
+    | LIMIT 5
+  """
+}`;
+
+  it.each([
+    ["python", 'query="""\n    FROM library\n    | LIMIT 5\n  """,'],
+    ["javascript", "query: `\n    FROM library\n    | LIMIT 5\n  `,"],
+    ["ruby", "\"query\": '\n    FROM library\n    | LIMIT 5\n  '"],
+    ["php", "\"query\" => '\n    FROM library\n    | LIMIT 5\n  ',"],
+    ["go", "Query: `\n    FROM library\n    | LIMIT 5\n  `,"],
+  ])(
+    "prints a multi-line string as a %s multi-line literal",
+    async (format, literal) => {
+      expect(await convertRequests(esql, format, {})).toContain(literal);
+    },
+  );
+
+  it("keeps a go raw string's contents in a complete script", async () => {
+    expect(await convertRequests(esql, "go", { complete: true })).toContain(
+      "`\n    FROM library\n    | LIMIT 5\n  `",
+    );
+  });
+
+  const formats = ["python", "javascript", "ruby", "php", "go"];
+  it.each([
+    ...formats.map((f) => [
+      f,
+      "a backslash",
+      'FROM library\n| WHERE a LIKE "x\\\\d" | LIMIT 5',
+    ]),
+    ...formats.map((f) => [f, "a tab", "FROM library\n|\tLIMIT 5"]),
+    ["python", 'a """', 'FROM library\n| WHERE a == """x""" | LIMIT 5'],
+    ["python", 'a trailing "', 'FROM library\n| WHERE a == "x"'],
+    ["javascript", "a backtick", "FROM library\n| WHERE `a` == 1"],
+    ["javascript", "a ${", 'FROM library\n| WHERE a == "${x}"'],
+    ["ruby", "a '", "FROM library\n| WHERE a == 'x' | LIMIT 5"],
+    ["php", "a '", "FROM library\n| WHERE a == 'x' | LIMIT 5"],
+    ["go", "a backtick", "FROM library\n| WHERE `a` == 1"],
+  ])(
+    "keeps an escaped %s string when the value has %s",
+    async (format, _, query) => {
+      const request = `POST /_query\n${JSON.stringify({ query })}`;
+      const code = await convertRequests(request, format, {});
+      expect(code).not.toContain("FROM library\n|");
+      expect(code).toContain("FROM library\\n|");
+    },
+  );
 });
