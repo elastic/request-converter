@@ -9,7 +9,15 @@ type ElasticsearchRequest = {
   body: JSONValue;
 };
 
+export type TestResponse = { contentType: string; body: string };
+
 let capturedRequest: ElasticsearchRequest | undefined;
+// What the server answers to the next request, instead of `{}`.
+let nextResponse: TestResponse | undefined;
+
+export function setNextResponse(response: TestResponse | undefined): void {
+  nextResponse = response;
+}
 const server = http.createServer((req, res) => {
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/json");
@@ -60,7 +68,13 @@ const server = http.createServer((req, res) => {
           capturedRequest.body = JSON.parse(fullBody);
         }
       }
-      res.end("{}");
+      const response = nextResponse ?? {
+        contentType: "application/json",
+        body: "{}",
+      };
+      nextResponse = undefined;
+      res.setHeader("Content-Type", response.contentType);
+      res.end(response.body);
     });
   }
 });
