@@ -67,36 +67,76 @@ export class TypeResolver {
     namespace: string,
     propName: string,
   ): boolean {
+    return this.requestBodyProperty(name, namespace, propName) !== undefined;
+  }
+
+  // The request body property named `propName` (or one of its aliases), from
+  // the body's own properties, a value body's type, or an inherited type.
+  requestBodyProperty(
+    name: string,
+    namespace: string,
+    propName: string,
+  ): Property | undefined {
     const req = this.getRequest(name, namespace);
-    if (!req) return false;
-    const matches = (props: Property[]): boolean =>
-      props.some((p) => p.name === propName || p.aliases?.includes(propName));
+    if (!req) return undefined;
+    const find = (props: Property[]): Property | undefined =>
+      props.find((p) => p.name === propName || p.aliases?.includes(propName));
     const body = req.body;
-    if (body.kind === "properties" && matches(body.properties)) {
-      return true;
+    if (body.kind === "properties") {
+      const prop = find(body.properties);
+      if (prop) return prop;
     }
     if (body.kind === "value" && body.value.kind === "instance_of") {
       const inst = body.value as InstanceOf;
-      if (
-        matches(
-          this.getInterfaceProperties(inst.type.name, inst.type.namespace),
-        )
-      ) {
-        return true;
-      }
+      const prop = find(
+        this.getInterfaceProperties(inst.type.name, inst.type.namespace),
+      );
+      if (prop) return prop;
     }
-    if (
-      req.inherits &&
-      matches(
+    if (req.inherits) {
+      return find(
         this.getInterfaceProperties(
           req.inherits.type.name,
           req.inherits.type.namespace,
         ),
-      )
-    ) {
-      return true;
+      );
     }
-    return false;
+    return undefined;
+  }
+
+  // True for a type alias of a union, which go-es renders as an interface
+  // with a `...Variant` setter, like `Duration`.
+  isUnionAlias(typeName: TypeName): boolean {
+    const def = this.getType(typeName.name, typeName.namespace);
+    return (
+      def?.kind === "type_alias" &&
+      (def as TypeAlias).type.kind === "union_of" &&
+      !this.isEnumType(typeName)
+    );
+  }
+
+  // True for an inline union of scalars with a string member, like
+  // `string | float | boolean`, which go-es types as `string`.
+  isScalarStringUnion(union: UnionOf): boolean {
+    const scalar = (item: ValueOf): "string" | "other" | undefined => {
+      if (item.kind !== "instance_of") return undefined;
+      const t = (item as InstanceOf).type;
+      if (
+        this.isStringType(t) ||
+        (t.namespace === "_builtins" && t.name === "string")
+      ) {
+        return "string";
+      }
+      return this.isNumericType(t) || this.isBooleanType(t)
+        ? "other"
+        : undefined;
+    };
+    const kinds = union.items.map(scalar);
+    return (
+      union.items.length > 1 &&
+      kinds.every((k) => k !== undefined) &&
+      kinds.includes("string")
+    );
   }
 
   // True when the API response has no body; go-es then exposes only Perform, not Do.
