@@ -22,7 +22,7 @@ const devConsoleScript = `GET /my-index-000001/_search?from=40&size=20
       "user.id": "kimchy"
     }
   }
-}`
+}`;
 
 async function main() {
   const code = await convertRequests(devConsoleScript, "python", {
@@ -72,14 +72,13 @@ resp = client.search(
 When using Node and JavaScript, you can import the functions in this library as
 follows:
 
-
 ```typescript
 const { convertRequests, listFormats } = require("@elastic/request-converter");
 ```
 
 ## Available Formats
 
-At this time the converter supports `curl`, `python`, `javascript`, `php`, `ruby` and `csharp`. Work is currently in
+At this time the converter supports `curl`, `python`, `javascript`, `php`, `ruby` and `csharp`, and `java` when the java-request-converter jar is available (see below). Work is currently in
 progress to add support for more languages.
 
 ### curl
@@ -89,11 +88,11 @@ The curl exporter generates commands for the terminal using the
 
 Supported options:
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `elasticsearchUrl` | `string` | no | The Elasticsearch endpoint to use in the generated commands. The default is `http://localhost:9200`. |
-| `otherUrls` | `Record<string, string>` | no | URLs for other services. For Kibana, use `{kbn: "http://localhost:5601"}` |
-| `windows` | `boolean` | no | If `true`, use PowerShell escaping rules for quotes. If `false`, use bash/zsh escaping rules. The default is `false`. |
+| Option name        | Type                     | Required | Description                                                                                                           |
+| ------------------ | ------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `elasticsearchUrl` | `string`                 | no       | The Elasticsearch endpoint to use in the generated commands. The default is `http://localhost:9200`.                  |
+| `otherUrls`        | `Record<string, string>` | no       | URLs for other services. For Kibana, use `{kbn: "http://localhost:5601"}`                                             |
+| `windows`          | `boolean`                | no       | If `true`, use PowerShell escaping rules for quotes. If `false`, use bash/zsh escaping rules. The default is `false`. |
 
 ### python
 
@@ -101,11 +100,11 @@ The Python exporter generates code for the Elasticsearch Python client.
 
 Supported options:
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `printResponse` | `boolean` | no | If `true`, add code to print the response. The default is `false`. |
-| `complete` | `boolean` | no | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
-| `elasticsearchUrl` | `string` | no | The Elasticsearch endpoint to use. The default is `http://localhost:9200`. |
+| Option name        | Type      | Required | Description                                                                                                |
+| ------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `printResponse`    | `boolean` | no       | If `true`, add code to print the response. The default is `false`.                                         |
+| `complete`         | `boolean` | no       | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
+| `elasticsearchUrl` | `string`  | no       | The Elasticsearch endpoint to use. The default is `http://localhost:9200`.                                 |
 
 ### javascript
 
@@ -113,11 +112,11 @@ The JavaScript exporter generates code for the Elasticsearch JavaScript client.
 
 Supported options:
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `printResponse` | `boolean` | no | If `true`, add code to print the response. The default is `false`. |
-| `complete` | `boolean` | no | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
-| `elasticsearchUrl` | `string` | no | The Elasticsearch endpoint to use in the generated commands. The default is `http://localhost:9200`. |
+| Option name        | Type      | Required | Description                                                                                                |
+| ------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `printResponse`    | `boolean` | no       | If `true`, add code to print the response. The default is `false`.                                         |
+| `complete`         | `boolean` | no       | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
+| `elasticsearchUrl` | `string`  | no       | The Elasticsearch endpoint to use in the generated commands. The default is `http://localhost:9200`.       |
 
 ### php
 
@@ -125,11 +124,11 @@ The PHP exporter generates code for the Elasticsearch PHP client.
 
 Supported options:
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `printResponse` | `boolean` | no | If `true`, add code to print the response. The default is `false`. |
-| `complete` | `boolean` | no | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
-| `elasticsearchUrl` | `string` | no | The Elasticsearch endpoint to use. The default is `http://localhost:9200`. |
+| Option name        | Type      | Required | Description                                                                                                |
+| ------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `printResponse`    | `boolean` | no       | If `true`, add code to print the response. The default is `false`.                                         |
+| `complete`         | `boolean` | no       | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
+| `elasticsearchUrl` | `string`  | no       | The Elasticsearch endpoint to use. The default is `http://localhost:9200`.                                 |
 
 ### ruby
 
@@ -137,11 +136,11 @@ The Ruby exporter generates code for the Elasticsearch Ruby client.
 
 Supported options:
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `printResponse` | `boolean` | no | If `true`, add code to print the response. The default is `false`. |
-| `complete` | `boolean` | no | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
-| `elasticsearchUrl` | `string` | no | The Elasticsearch endpoint to use. The default is `http://localhost:9200`. |
+| Option name        | Type      | Required | Description                                                                                                |
+| ------------------ | --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `printResponse`    | `boolean` | no       | If `true`, add code to print the response. The default is `false`.                                         |
+| `complete`         | `boolean` | no       | If `true`, generate a complete script. If `false`, only generate the request code. The default is `false`. |
+| `elasticsearchUrl` | `string`  | no       | The Elasticsearch endpoint to use. The default is `http://localhost:9200`.                                 |
 
 ### cli
 
@@ -170,13 +169,21 @@ variable to the path of its entry point before running the converter.
 
 Supported options (snake_case, matching the .NET bundle's wire contract):
 
-| Option name | Type | Required | Description |
-| ----------- | ---- | -------- | ----------- |
-| `syntax_mode` | `string` | no | `"descriptor"` for fluent descriptor chains, or `"object_initializer"` for object initializers. The default is `"descriptor"`. |
-| `use_strongly_typed_document` | `boolean` | no | If `true`, field accessors use lambdas on an illustrative document type. The default is `true`. |
-| `document_type_name` | `string` | no | The document type name used in generated code. The default is `"MyDocument"`. |
-| `type_name_style` | `string` | no | `"Simplified"`, `"Fqn"`, or `"GlobalFqn"` type-name rendering. The default is `"Simplified"`. |
-| `debug` | `boolean` | no | If `true`, append converter diagnostics to error messages. The default is `false`. |
+| Option name                   | Type      | Required | Description                                                                                                                    |
+| ----------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `syntax_mode`                 | `string`  | no       | `"descriptor"` for fluent descriptor chains, or `"object_initializer"` for object initializers. The default is `"descriptor"`. |
+| `use_strongly_typed_document` | `boolean` | no       | If `true`, field accessors use lambdas on an illustrative document type. The default is `true`.                                |
+| `document_type_name`          | `string`  | no       | The document type name used in generated code. The default is `"MyDocument"`.                                                  |
+| `type_name_style`             | `string`  | no       | `"Simplified"`, `"Fqn"`, or `"GlobalFqn"` type-name rendering. The default is `"Simplified"`.                                  |
+| `debug`                       | `boolean` | no       | If `true`, append converter diagnostics to error messages. The default is `false`.                                             |
+
+### java
+
+The Java exporter generates code for the Elasticsearch Java client, using the
+[java-request-converter](https://github.com/elastic/java-request-converter)
+jar, which needs a Java 21 runtime. Build the jar with `./gradlew jar` in that
+repository, and set `JAVA_ES_REQUEST_CONVERTER_JAR` to its path: the `java`
+format is offered only when that variable is set, and never in a browser.
 
 ## Command-Line Interface
 
@@ -209,13 +216,22 @@ of the API used in the request:
 import { FormatExporter, convertRequests } from "@elastic/request-converter";
 
 class MyExporter implements FormatExporter {
-  async check(requests: ParsedRequest[]): Promise<boolean> { return true; }
-  async convert(requests: ParsedRequest[], options: ConvertOptions): Promise<string> {
-    return requests.map(req => req.api).join("\n");
+  async check(requests: ParsedRequest[]): Promise<boolean> {
+    return true;
+  }
+  async convert(
+    requests: ParsedRequest[],
+    options: ConvertOptions,
+  ): Promise<string> {
+    return requests.map((req) => req.api).join("\n");
   }
 }
 
-const apis = await convertRequests("GET /my-index/_search\nGET /\n", new MyExporter(), {});
+const apis = await convertRequests(
+  "GET /my-index/_search\nGET /\n",
+  new MyExporter(),
+  {},
+);
 console.log(apis); // outputs "search\ninfo"
 ```
 

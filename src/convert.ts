@@ -9,10 +9,16 @@ import { RubyExporter } from "./exporters/ruby";
 import { GoExporter } from "./exporters/go";
 import { CSharpExporter } from "./exporters/csharp";
 import { CliExporter } from "./exporters/cli";
+import { JavaExporter } from "./exporters/java";
 import util from "util";
 
 const isBrowser = typeof window !== "undefined";
 const execAsync = !isBrowser ? util.promisify(childProcess.exec) : undefined;
+// Java runs the java-request-converter jar, so it is only offered when its
+// path is set.
+const javaJar = !isBrowser
+  ? process.env.JAVA_ES_REQUEST_CONVERTER_JAR
+  : undefined;
 
 export type ConvertOptions = {
   /** When `true`, the converter will only check if the conversion can be carried
@@ -53,6 +59,7 @@ const EXPORTERS: Record<string, FormatExporter> = {
   cli: new CliExporter(),
   "c#": csharpExporter,
   csharp: csharpExporter,
+  ...(javaJar ? { java: new JavaExporter(javaJar) } : {}),
 };
 const LANGUAGES = [
   "JavaScript",
@@ -63,6 +70,7 @@ const LANGUAGES = [
   "Go",
   "CLI",
   "C#",
+  ...(javaJar ? ["Java"] : []),
 ];
 
 /**
